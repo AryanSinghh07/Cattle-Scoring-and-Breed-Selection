@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
-type Labels = { main: string; home: string; analyze: string; animals: string; breeds: string; reminders: string; help: string };
+type Labels = { main: string; home: string; analyze: string; animals: string; feed: string; breeds: string; reminders: string; help: string };
 type Props = { lang: string; labels: Labels };
 
 /**
@@ -29,6 +29,7 @@ function Links({ lang, labels, pathname }: Props & { pathname: string | null }) 
     { href: `/${lang}`, label: labels.home, exact: true },
     { href: `/${lang}/analyze`, label: labels.analyze },
     { href: `/${lang}/animals`, label: labels.animals },
+    { href: `/${lang}/feed`, label: labels.feed },
     { href: `/${lang}/breeds`, label: labels.breeds },
     { href: `/${lang}/reminders`, label: labels.reminders },
     { href: `/${lang}/help`, label: labels.help },
