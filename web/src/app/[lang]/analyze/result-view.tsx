@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Dictionary } from "@/i18n";
 import type { Bcs, Breed, Measurements } from "@/lib/api";
+import { breedName } from "@/lib/breeds";
+import { SaveCard, type SaveDraft } from "./save-card";
 
 type T = Dictionary["analyze"];
 type Label = "Very thin" | "Thin" | "Ideal" | "Fat" | "Obese";
@@ -22,9 +24,9 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export function ResultView({ lang, t, bcs, breed, measurements, warnings, onBack, onRestart }: {
-  lang: string; t: T; bcs: Bcs | null; breed: Breed | null; measurements: Measurements | null; warnings: string[];
-  onBack: () => void; onRestart: () => void;
+export function ResultView({ lang, t, ta, bcs, breed, measurements, warnings, draft, onBack, onRestart }: {
+  lang: string; t: T; ta: Dictionary["animals"]; bcs: Bcs | null; breed: Breed | null; measurements: Measurements | null;
+  warnings: string[]; draft: SaveDraft; onBack: () => void; onRestart: () => void;
 }) {
   const [view, setView] = useState<"farmer" | "expert">("farmer");
   const [pickedBreed, setPickedBreed] = useState<string | null>(null);
@@ -98,11 +100,11 @@ export function ResultView({ lang, t, bcs, breed, measurements, warnings, onBack
         ) : (
           <>
             {!breed.unsure && !pickedBreed && (
-              <p className="text-xl font-extrabold">{t.breedSure.replace("{name}", breed.name ?? "").replace("{pct}", String(Math.round(breed.confidence * 100)))}</p>
+              <p className="text-xl font-extrabold">{t.breedSure.replace("{name}", breedName(breed.breed, lang) ?? breed.name ?? "").replace("{pct}", String(Math.round(breed.confidence * 100)))}</p>
             )}
             <p className="text-[15px] text-muted">{breed.unsure ? t.breedUnsure : t.breedNotRight}</p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t.breed}>
-              {[...breed.top.map((g) => ({ slug: g.slug, name: g.name })), { slug: "unknown", name: t.dontKnow }].map((g) => {
+              {[...breed.top.map((g) => ({ slug: g.slug, name: breedName(g.slug, lang) ?? g.name })), { slug: "unknown", name: t.dontKnow }].map((g) => {
                 const on = pickedBreed === g.slug;
                 return (
                   <button key={g.slug} type="button" aria-pressed={on} onClick={() => setPickedBreed(g.slug)}
@@ -136,12 +138,12 @@ export function ResultView({ lang, t, bcs, breed, measurements, warnings, onBack
         </section>
       )}
 
+      <SaveCard lang={lang} t={ta} draft={draft} breed={breed} pickedBreed={pickedBreed} />
+
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row">
         <button type="button" onClick={onRestart} className="min-h-14 flex-1 rounded-control bg-forest px-6 text-lg font-bold text-white hover:bg-forest-dark">{t.analyzeAnother}</button>
         <button type="button" onClick={onBack} className="min-h-14 flex-1 rounded-control border-2 border-line bg-surface px-6 text-lg font-bold">{t.backToPoints}</button>
         <Link href={`/${lang}/help`} className="flex min-h-14 flex-1 items-center justify-center rounded-control border-2 border-line bg-surface px-6 text-lg font-semibold text-ink no-underline">{t.wrongScore}</Link>
-      </div>
-      <p className="text-[14px] text-muted md:col-span-2">{t.saveSoon}</p>
-    </div>
+      </div>    </div>
   );
 }

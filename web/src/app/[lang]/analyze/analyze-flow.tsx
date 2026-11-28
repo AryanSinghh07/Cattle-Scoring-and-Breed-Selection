@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n";
-import { api, ApiError, type AnalyzeResponse, type Bcs, type Measurements, type Points, type View } from "@/lib/api";
+import { api, ApiError, type AnalyzeResponse, type Bcs, type Measurements, type Points, type RecomputeRequest, type View } from "@/lib/api";
 import { preparePhoto, setMarkerSize, useMarkerSize, type PreparedPhoto } from "@/lib/photos";
 import { CaptureStep, type CaptureState } from "./capture-step";
 import { PointsEditor } from "./points-editor";
@@ -11,7 +11,21 @@ import { ResultView } from "./result-view";
 type T = Dictionary["analyze"];
 type Step = 1 | 2 | 3;
 
-export function AnalyzeFlow({ lang, t }: { lang: string; t: T }) {
+/** Body for /recompute and /analyses: the (possibly moved) side points plus the other views as detected. */
+function measureBody(result: AnalyzeResponse, side: Points): RecomputeRequest {
+  const scales = Object.fromEntries(Object.entries(result.views).map(([v, r]) => [v, r?.marker?.cm_per_px ?? null]));
+  const otherViews = Object.fromEntries(
+    Object.entries(result.views).filter(([v, r]) => v !== "side" && r && Object.keys(r.points).length).map(([v, r]) => [v, r!.points]),
+  );
+  return {
+    analysis_id: result.analysis_id,
+    points: { side, ...otherViews },
+    scales,
+    rib_visibility: result.measurements?.rib_visibility ?? null,
+  };
+}
+
+export function AnalyzeFlow({ lang, t, ta }: { lang: string; t: T; ta: Dictionary["animals"] }) {
   const [step, setStep] = useState<Step>(1);
   const markerCm = useMarkerSize();
   const [captureState, setCapture] = useState<Omit<CaptureState, "markerCm">>({ species: "cow", photos: {} });
@@ -83,18 +97,7 @@ export function AnalyzeFlow({ lang, t }: { lang: string; t: T }) {
       const id = ++requestId.current;
       setUpdating(true);
       try {
-        const scales = Object.fromEntries(
-          Object.entries(result.views).map(([v, r]) => [v, r?.marker?.cm_per_px ?? null]),
-        );
-        const otherViews = Object.fromEntries(
-          Object.entries(result.views).filter(([v, r]) => v !== "side" && r && Object.keys(r.points).length).map(([v, r]) => [v, r!.points]),
-        );
-        const res = await api.recompute({
-          analysis_id: result.analysis_id,
-          points: { side: next, ...otherViews },
-          scales,
-          rib_visibility: result.measurements?.rib_visibility ?? null,
-        });
+        const res = await api.recompute(measureBody(result, next));
         if (id === requestId.current) setLive({ bcs: res.bcs, measurements: res.measurements, warnings: res.warnings });
       } catch {
         /* keep the last good score; the next move retries */
@@ -190,7 +193,12 @@ export function AnalyzeFlow({ lang, t }: { lang: string; t: T }) {
 
       {step === 3 && result && (
         <ResultView
-          lang={lang} t={t}
+          lang={lang} t={t} ta={ta}
+          draft={{
+            body: measureBody(result, points),
+            photos: Object.fromEntries(Object.entries(capture.photos).map(([v, p]) => [v, (p as PreparedPhoto).blob])),
+            species: capture.species,
+          }}
           bcs={live?.bcs ?? result.bcs}
           breed={result.breed}
           measurements={live?.measurements ?? result.measurements}

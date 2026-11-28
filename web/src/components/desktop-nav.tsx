@@ -2,15 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
-type Labels = { main: string; home: string; analyze: string; breeds: string; reminders: string; help: string };
+type Labels = { main: string; home: string; analyze: string; animals: string; breeds: string; reminders: string; help: string };
+type Props = { lang: string; labels: Labels };
 
-/** Navigation links in the header on tablets and PCs (the phone uses the bottom bar). */
-export function DesktopNav({ lang, labels }: { lang: string; labels: Labels }) {
-  const pathname = usePathname() || `/${lang}`;
+/**
+ * Navigation links in the header on tablets and PCs (the phone uses the bottom bar).
+ * On per-request pages (e.g. one animal) the path isn't known while prerendering,
+ * so the links first render without the "current page" highlight.
+ */
+export function DesktopNav(props: Props) {
+  return (
+    <Suspense fallback={<Links {...props} pathname={null} />}>
+      <CurrentLinks {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentLinks(props: Props) {
+  return <Links {...props} pathname={usePathname() || `/${props.lang}`} />;
+}
+
+function Links({ lang, labels, pathname }: Props & { pathname: string | null }) {
   const items = [
     { href: `/${lang}`, label: labels.home, exact: true },
     { href: `/${lang}/analyze`, label: labels.analyze },
+    { href: `/${lang}/animals`, label: labels.animals },
     { href: `/${lang}/breeds`, label: labels.breeds },
     { href: `/${lang}/reminders`, label: labels.reminders },
     { href: `/${lang}/help`, label: labels.help },
@@ -18,7 +36,7 @@ export function DesktopNav({ lang, labels }: { lang: string; labels: Labels }) {
   return (
     <nav aria-label={labels.main} className="hidden items-center gap-1 md:flex">
       {items.map(({ href, label, exact }) => {
-        const active = exact ? pathname === href : pathname.startsWith(href);
+        const active = pathname != null && (exact ? pathname === href : pathname.startsWith(href));
         return (
           <Link
             key={href}

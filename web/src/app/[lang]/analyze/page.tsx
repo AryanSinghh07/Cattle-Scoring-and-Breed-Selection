@@ -5,6 +5,6 @@ import { AnalyzeFlow } from "./analyze-flow";
 export default async function AnalyzePage({ params }: PageProps<"/[lang]/analyze">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const t = (await getDictionary(lang)).analyze;
-  return <AnalyzeFlow lang={lang} t={t} />;
+  const dict = await getDictionary(lang);
+  return <AnalyzeFlow lang={lang} t={dict.analyze} ta={dict.animals} />;
 }
