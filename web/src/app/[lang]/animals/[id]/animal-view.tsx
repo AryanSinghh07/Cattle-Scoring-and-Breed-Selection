@@ -10,14 +10,16 @@ import { farmerScore, formatDate, LABEL_TEXT, labelFor } from "@/lib/bcs";
 import { breedName } from "@/lib/breeds";
 import { useRequireSession } from "@/lib/session";
 import { BcsChart } from "./bcs-chart";
+import { AnimalReminders } from "./animal-reminders";
 import { FeedPlans } from "./feed-plans";
 
 type T = Dictionary["animals"];
 
 export const animalTitle = (a: Animal, t: T) => a.name || (a.tag_id ? t.tag.replace("{tag}", a.tag_id) : t.unnamed);
 
-export function AnimalView({ lang, id, t, tf, labels }: {
-  lang: string; id: string; t: T; tf: Dictionary["feed"]; labels: Record<string, string>;
+export function AnimalView({ lang, id, t, tf, tr, appName, labels }: {
+  lang: string; id: string; t: T; tf: Dictionary["feed"]; tr: Dictionary["reminders"]; appName: string;
+  labels: Record<string, string>;
 }) {
   const session = useRequireSession(lang, `/${lang}/animals/${id}`);
   const [animal, setAnimal] = useState<Animal | null>(null);
@@ -125,6 +127,8 @@ export function AnimalView({ lang, id, t, tf, labels }: {
           </ul>
         )}
       </section>
+
+      <AnimalReminders lang={lang} t={tr} ta={t} animal={animal} appName={appName} />
 
       <FeedPlans lang={lang} t={tf} animalId={animal.id} />
     </div>
