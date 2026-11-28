@@ -1,12 +1,14 @@
 import io
 import json
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.main import create_app
 from app.models import ModelRegistry
+from app.supabase import Supabase
 from tests.conftest import make_client
 from tests.fake_supabase import USERS, FakeSupabase
 from tests.test_analysis import FakeBreed, FakeDetector, side_photo_bytes
@@ -171,3 +173,38 @@ def test_unsure_breed_is_saved_without_slug(api):
 def test_save_rejects_invalid_data(api, data):
     r = api.post("/analyses", headers=A, data={"data": data})
     assert r.status_code == 422 and r.json()["error"] == "invalid_request"
+
+
+# ------------------------------------------------------------------ Supabase unreachable (#46)
+
+
+def _flaky(fake: FakeSupabase, fail_on: str, error: Exception):
+    """A Supabase client whose requests to paths containing `fail_on` raise a network error."""
+    def handler(request: httpx.Request) -> httpx.Response:
+        if fail_on in request.url.path:
+            raise error
+        return fake(request)
+
+    return Supabase("https://fake.supabase.co", "publishable-key", client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+@pytest.mark.parametrize("fail_on", ["/auth/v1/user", "/rest/v1/animals"])
+def test_timeout_talking_to_supabase_is_a_clean_503(settings, fake, fail_on):
+    reg = ModelRegistry(detector=FakeDetector(), breed=FakeBreed())
+    sb = _flaky(fake, fail_on, httpx.ReadTimeout("timed out"))
+    with TestClient(create_app(settings, reg, supabase=sb), raise_server_exceptions=False) as c:
+        r = c.get("/animals", headers={**A, "Origin": "http://localhost:3000"})
+    assert r.status_code == 503
+    assert r.json()["error"] == "service_unavailable"
+    assert "try again" in r.json()["message"]
+    # the browser must be able to read it (CORS headers are present on handled errors)
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_no_connection_to_supabase_is_a_clean_503(settings, fake):
+    reg = ModelRegistry(detector=FakeDetector(), breed=FakeBreed())
+    sb = _flaky(fake, "/rest/v1/", httpx.ConnectError("no route"))
+    with TestClient(create_app(settings, reg, supabase=sb), raise_server_exceptions=False) as c:
+        r = c.get("/analyses", headers=A)
+    assert r.status_code == 503
+    assert r.json()["error"] == "service_unavailable"
