@@ -16,5 +16,5 @@ async function Animal({ params }: { params: PageProps<"/[lang]/animals/[id]">["p
   const { lang, id } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
-  return <AnimalView lang={lang} id={id} t={dict.animals} labels={dict.analyze.labels as Record<string, string>} />;
+  return <AnimalView lang={lang} id={id} t={dict.animals} tf={dict.feed} labels={dict.analyze.labels as Record<string, string>} />;
 }
