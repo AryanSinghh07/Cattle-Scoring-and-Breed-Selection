@@ -23,6 +23,7 @@ export function SiteFooter({ lang, t }: { lang: string; t: Dictionary }) {
           <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-ground/70">{t.footer.app}</h2>
           <Link className={link} href={`/${lang}/analyze`}>{t.nav.analyze}</Link>
           <Link className={link} href={`/${lang}/animals`}>{t.nav.animals}</Link>
+          <Link className={link} href={`/${lang}/feed`}>{t.nav.feed}</Link>
           <Link className={link} href={`/${lang}/reminders`}>{t.nav.reminders}</Link>
           <Link className={link} href={`/${lang}/help`}>{t.nav.help}</Link>
           <Link className={link} href={`/${lang}/sign-in`}>{t.auth.signInTitle}</Link>

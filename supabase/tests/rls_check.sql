@@ -40,8 +40,14 @@ values
   ('00000000-0000-4000-8000-00000000ab02', '00000000-0000-4000-8000-00000000aa01', true,
    '{"side": "00000000-0000-4000-8000-0000000000a1/x/side.jpg"}', '{"side": {}}', 2.75, 0.4);
 
+insert into public.feed_prices (feed_id, price_per_kg) values ('wheat_straw', 6);
+insert into public.feed_plans (animal_id, inputs, result, cost_per_day, status)
+values ('00000000-0000-4000-8000-00000000aa01', '{}', '{}', 120, 'balanced');
+
 do $$
 begin
+  if (select count(*) from public.feed_prices) <> 1 then raise exception 'FAIL: A should see own feed price'; end if;
+  if (select count(*) from public.feed_plans) <> 1 then raise exception 'FAIL: A should see own feed plan'; end if;
   if (select count(*) from public.animals) <> 1 then raise exception 'FAIL: A should see exactly 1 animal'; end if;
   if (select count(*) from public.analyses) <> 2 then raise exception 'FAIL: A should see own 2 analyses'; end if;
 
@@ -85,6 +91,15 @@ begin
   if (select count(*) from public.animals) <> 0 then raise exception 'FAIL: B can see A''s animals'; end if;
   if (select count(*) from public.analyses) <> 0 then raise exception 'FAIL: B can see A''s analyses'; end if;
   if (select count(*) from public.profiles) <> 1 then raise exception 'FAIL: B can see other profiles'; end if;
+  if (select count(*) from public.feed_prices) <> 0 then raise exception 'FAIL: B can see A''s feed prices'; end if;
+  if (select count(*) from public.feed_plans) <> 0 then raise exception 'FAIL: B can see A''s feed plans'; end if;
+
+  begin
+    insert into public.feed_plans (animal_id, inputs, result, status)
+    values ('00000000-0000-4000-8000-00000000aa01', '{}', '{}', 'short');
+    raise exception 'FAIL: B attached a feed plan to A''s animal';
+  exception when insufficient_privilege then null;
+  end;
 
   update public.animals set name = 'hacked' where id = '00000000-0000-4000-8000-00000000aa01';
   if found then raise exception 'FAIL: B changed A''s animal'; end if;

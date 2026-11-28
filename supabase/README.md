@@ -4,6 +4,7 @@
 |---|---|
 | `migrations/20261127000000_initial_schema.sql` | Tables, security rules and the photo bucket |
 | `migrations/20261128000000_review_queue.sql` | `review_queue()` / `review_queue_size()`: consented analyses nobody has reviewed yet (reviewers/admins only) |
+| `migrations/20261129000000_feed_plans.sql` | `feed_prices` and `feed_plans` for the feed calculator (owners only) |
 | `tests/rls_check.sql` | Security self-check (leaves no data behind) |
 
 Migrations run **in file-name order**. Each one runs once.
@@ -16,6 +17,8 @@ Migrations run **in file-name order**. Each one runs once.
 | `animals` | A farmer's cows and buffaloes (tag, name, species, breed, sex, birth date) | The owner; admins |
 | `analyses` | A saved analysis: final body points, measurements, BCS, breed, model versions, photo paths | The owner; reviewers/admins only if the owner gave **photo consent** |
 | `reviews` | A reviewer's confirmation or correction of BCS and breed | The reviewer; the analysis owner; admins |
+| `feed_prices` | A farmer's own price per kg for each feed | The owner |
+| `feed_plans` | A saved feeding plan (inputs and the API's result), optionally for one animal | The owner |
 
 Rules that the database enforces itself, not just the app:
 
@@ -23,7 +26,7 @@ Rules that the database enforces itself, not just the app:
 - Users can't change their own role. Roles are changed by an admin in SQL.
 - **Photos can only be stored when `photo_consent` is true.**
 - BCS values must be between 1 and 5 in 0.25 steps.
-- A farmer can only link analyses to their own animals.
+- A farmer can only link analyses and feed plans to their own animals.
 - Anonymous visitors can't read any table. Trying an analysis without
   login happens in the API only and nothing is saved.
 
@@ -39,13 +42,14 @@ own folder, and reviewers/admins can read photos (which exist only with consent)
    `migrations/20261127000000_initial_schema.sql` and click **Run**.
    Expected: *Success. No rows returned.*
    Then do the same for each later migration, in order
-   (`20261128000000_review_queue.sql`). Already applied the first one? Run
+   (`20261128000000_review_queue.sql`, then `20261129000000_feed_plans.sql`). Already applied the first one? Run
    only the new ones.
 3. **New query** again, paste `tests/rls_check.sql`, click **Run**.
    Expected result: **`All security checks passed`**.
    If a check fails, it stops with `FAIL: …`. The script rolls back, so
    it never leaves test users or data behind.
-4. Check **Table Editor**: `profiles`, `animals`, `analyses`, `reviews` exist.
+4. Check **Table Editor**: `profiles`, `animals`, `analyses`, `reviews`,
+   `feed_prices`, `feed_plans` exist.
    **Storage**: the `animal-photos` bucket exists and is private.
 
 ## Make yourself an admin

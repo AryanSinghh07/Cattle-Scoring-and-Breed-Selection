@@ -41,10 +41,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     { title: t.step3Title, text: t.step3Text, Icon: GaugeIcon },
   ];
   const features = [
-    { title: t.f1Title, text: t.f1Text, Icon: GaugeIcon, tint: "bg-forest-soft text-forest", soon: false },
-    { title: t.f2Title, text: t.f2Text, Icon: CowIcon, tint: "bg-soil-soft text-soil", soon: false },
-    { title: t.f3Title, text: t.f3Text, Icon: LeafIcon, tint: "bg-[#e3ecd9] text-[#3f6b2a]", soon: true },
-    { title: t.f4Title, text: t.f4Text, Icon: BellIcon, tint: "bg-[#e3ecf5] text-[#1e4e79]", soon: true },
+    { title: t.f1Title, text: t.f1Text, Icon: GaugeIcon, tint: "bg-forest-soft text-forest", soon: false, href: `/${lang}/analyze` },
+    { title: t.f2Title, text: t.f2Text, Icon: CowIcon, tint: "bg-soil-soft text-soil", soon: false, href: `/${lang}/analyze` },
+    { title: t.f3Title, text: t.f3Text, Icon: LeafIcon, tint: "bg-[#e3ecd9] text-[#3f6b2a]", soon: false, href: `/${lang}/feed` },
+    { title: t.f4Title, text: t.f4Text, Icon: BellIcon, tint: "bg-[#e3ecf5] text-[#1e4e79]", soon: true, href: null },
   ];
   const guides = [
     { href: `/${lang}/breeds`, label: t.breedGuide, Icon: BookIcon },
@@ -144,18 +144,24 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="flex flex-col gap-6">
         <h2 className="text-center text-[26px] font-extrabold md:text-4xl">{t.featuresTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ title, text, Icon, tint, soon }) => (
-            <div key={title} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6 transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(30,42,30,0.10)]">
-              <div className="flex items-start justify-between gap-2">
-                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tint}`}>
-                  <Icon size={24} />
-                </span>
-                {soon && <span className="rounded-full bg-soil-soft px-2.5 py-0.5 text-[12px] font-bold text-soil">{t.comingSoon}</span>}
-              </div>
-              <h3 className="text-lg font-bold">{title}</h3>
-              <p className="text-[15px] leading-relaxed text-muted">{text}</p>
-            </div>
-          ))}
+          {features.map(({ title, text, Icon, tint, soon, href }) => {
+            const cls = "flex flex-col gap-3 rounded-card border border-line bg-surface p-6 text-ink no-underline transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(30,42,30,0.10)]";
+            const body = (
+              <>
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tint}`}>
+                    <Icon size={24} />
+                  </span>
+                  {soon && <span className="rounded-full bg-soil-soft px-2.5 py-0.5 text-[12px] font-bold text-soil">{t.comingSoon}</span>}
+                </div>
+                <h3 className="text-lg font-bold">{title}</h3>
+                <p className="text-[15px] leading-relaxed text-muted">{text}</p>
+              </>
+            );
+            return href
+              ? <Link key={title} href={href} className={cls}>{body}</Link>
+              : <div key={title} className={cls}>{body}</div>;
+          })}
         </div>
       </section>
 
