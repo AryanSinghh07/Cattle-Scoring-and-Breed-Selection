@@ -43,11 +43,20 @@ values
 insert into public.feed_prices (feed_id, price_per_kg) values ('wheat_straw', 6);
 insert into public.feed_plans (animal_id, inputs, result, cost_per_day, status)
 values ('00000000-0000-4000-8000-00000000aa01', '{}', '{}', 120, 'balanced');
+insert into public.reminders (animal_id, kind, title, due_at, repeat)
+values ('00000000-0000-4000-8000-00000000aa01', 'deworming', 'Deworm Gauri', now() + interval '1 day', 'none');
 
 do $$
 begin
   if (select count(*) from public.feed_prices) <> 1 then raise exception 'FAIL: A should see own feed price'; end if;
   if (select count(*) from public.feed_plans) <> 1 then raise exception 'FAIL: A should see own feed plan'; end if;
+  if (select count(*) from public.reminders) <> 1 then raise exception 'FAIL: A should see own reminder'; end if;
+
+  begin
+    insert into public.reminders (kind, title, due_at, repeat) values ('custom', 'x', now(), 'every_n_days');
+    raise exception 'FAIL: every_n_days accepted without a number of days';
+  exception when check_violation then null;
+  end;
   if (select count(*) from public.animals) <> 1 then raise exception 'FAIL: A should see exactly 1 animal'; end if;
   if (select count(*) from public.analyses) <> 2 then raise exception 'FAIL: A should see own 2 analyses'; end if;
 
@@ -93,6 +102,14 @@ begin
   if (select count(*) from public.profiles) <> 1 then raise exception 'FAIL: B can see other profiles'; end if;
   if (select count(*) from public.feed_prices) <> 0 then raise exception 'FAIL: B can see A''s feed prices'; end if;
   if (select count(*) from public.feed_plans) <> 0 then raise exception 'FAIL: B can see A''s feed plans'; end if;
+  if (select count(*) from public.reminders) <> 0 then raise exception 'FAIL: B can see A''s reminders'; end if;
+
+  begin
+    insert into public.reminders (animal_id, kind, title, due_at)
+    values ('00000000-0000-4000-8000-00000000aa01', 'custom', 'x', now());
+    raise exception 'FAIL: B attached a reminder to A''s animal';
+  exception when insufficient_privilege then null;
+  end;
 
   begin
     insert into public.feed_plans (animal_id, inputs, result, status)
