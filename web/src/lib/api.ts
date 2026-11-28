@@ -113,6 +113,51 @@ export type AnalysisDetail = AnalysisSummary & {
   model_versions: Record<string, unknown>;
 };
 
+// ---- feed calculator (/ration) -------------------------------------------------
+
+export type FeedInfo = {
+  id: string;
+  kind: "concentrate" | "roughage";
+  en: string;
+  hi: string;
+  dm_pct: number;
+  cp_pct: number;
+  me_mcal: number;
+  ca_pct: number;
+  p_pct: number;
+  src: Record<string, string>;
+};
+export type AnimalState = "lactating" | "pregnant_dry" | "dry";
+export type RationAnimal = {
+  species: "cow" | "buffalo";
+  state: AnimalState;
+  weight_kg: number;
+  milk_kg?: number;
+  fat_pct?: number | null;
+  lactation?: number | null;
+};
+export type FeedOffer = { id: string; price_per_kg: number; max_kg?: number | null; current_kg?: number | null };
+export type RationNeeds = {
+  dmi_kg: number; me_mcal: number; tdn_kg: number; cp_g: number; ca_g: number; p_g: number;
+  density_mcal_per_kg_dm: number; notes: string[];
+};
+export type Supplied = { dm_kg: number; me_mcal: number; cp_g: number; ca_g: number; p_g: number; roughage_pct: number; cost: number };
+export type Gaps = { me_mcal: number; cp_g: number; ca_g: number; p_g: number };
+export type RationPlan = {
+  needs: RationNeeds;
+  plan: {
+    status: "balanced" | "short";
+    items: { id: string; kg_as_fed: number; kg_dm: number; cost: number }[];
+    supplied: Supplied;
+    gaps: Gaps;
+    roughage_guide_pct: number;
+    mineral_needed: { ca_g: number; p_g: number };
+  };
+  current?: { supplied: Supplied; gaps: Gaps };
+  saving_per_day?: number;
+  disclaimer: string;
+};
+
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {
     super(message);
@@ -187,4 +232,8 @@ export const api = {
   },
   listAnalyses: () => request<AnalysisSummary[]>("/analyses", { auth: true }),
   getAnalysis: (id: string) => request<AnalysisDetail>(`/analyses/${id}`, { auth: true }),
+
+  rationFeeds: () => request<{ sources: Record<string, string>; feeds: FeedInfo[]; disclaimer: string }>("/ration/feeds"),
+  rationPlan: (animal: RationAnimal, feeds: FeedOffer[]) =>
+    request<RationPlan>("/ration/plan", { method: "POST", ...json({ ...animal, feeds }) }),
 };
