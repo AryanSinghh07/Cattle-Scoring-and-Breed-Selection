@@ -35,6 +35,8 @@ def current_user(request: Request, creds: HTTPAuthorizationCredentials | None) -
     try:
         info = sb.get_user(creds.credentials)
     except SupabaseError as e:
+        if e.status == 503:
+            raise HTTPException(503, detail={"error": "service_unavailable", "message": str(e)}) from None
         raise HTTPException(e.status if e.status in (401, 403) else 502,
                             detail={"error": "not_signed_in" if e.status == 401 else "auth_error", "message": str(e)}) from None
     return User(id=info["id"], token=creds.credentials, email=info.get("email"))
