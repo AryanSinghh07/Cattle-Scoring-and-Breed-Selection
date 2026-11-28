@@ -29,6 +29,16 @@ class Supabase:
 
     # -- helpers ------------------------------------------------------------------
 
+    def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        """One request to Supabase. Network problems (timeout, no connection) become a
+        503 ``SupabaseError`` so endpoints answer cleanly instead of crashing with a 500."""
+        try:
+            return self.http.request(method, url, **kwargs)
+        except httpx.TimeoutException:
+            raise SupabaseError(503, "The database took too long to answer; please try again.", "timeout") from None
+        except httpx.TransportError:
+            raise SupabaseError(503, "The database can't be reached right now; please try again.", "unreachable") from None
+
     def _headers(self, token: str, **extra: str) -> dict[str, str]:
         return {"apikey": self.key, "Authorization": f"Bearer {token}", **extra}
 
@@ -54,7 +64,7 @@ class Supabase:
     # -- auth ---------------------------------------------------------------------
 
     def get_user(self, token: str) -> dict:
-        r = self.http.get(f"{self.url}/auth/v1/user", headers=self._headers(token))
+        r = self._send("GET", f"{self.url}/auth/v1/user", headers=self._headers(token))
         if r.status_code in (401, 403):
             raise SupabaseError(401, "Your session is invalid or has expired; please sign in again.")
         self._raise(r)
@@ -63,42 +73,42 @@ class Supabase:
     # -- database (PostgREST) -------------------------------------------------------
 
     def select(self, token: str, table: str, params: dict[str, str]) -> list[dict]:
-        r = self.http.get(f"{self.url}/rest/v1/{table}", params=params, headers=self._headers(token))
+        r = self._send("GET", f"{self.url}/rest/v1/{table}", params=params, headers=self._headers(token))
         self._raise(r)
         return r.json()
 
     def insert(self, token: str, table: str, row: dict[str, Any]) -> dict:
-        r = self.http.post(f"{self.url}/rest/v1/{table}", json=row,
+        r = self._send("POST", f"{self.url}/rest/v1/{table}", json=row,
                            headers=self._headers(token, Prefer="return=representation"))
         self._raise(r)
         return r.json()[0]
 
     def update(self, token: str, table: str, match: dict[str, str], values: dict[str, Any]) -> list[dict]:
         params = {k: f"eq.{v}" for k, v in match.items()}
-        r = self.http.patch(f"{self.url}/rest/v1/{table}", params=params, json=values,
+        r = self._send("PATCH", f"{self.url}/rest/v1/{table}", params=params, json=values,
                             headers=self._headers(token, Prefer="return=representation"))
         self._raise(r)
         return r.json()
 
     def rpc(self, token: str, function: str, args: dict[str, Any] | None = None) -> Any:
-        r = self.http.post(f"{self.url}/rest/v1/rpc/{function}", json=args or {}, headers=self._headers(token))
+        r = self._send("POST", f"{self.url}/rest/v1/rpc/{function}", json=args or {}, headers=self._headers(token))
         self._raise(r)
         return r.json()
 
     # -- storage --------------------------------------------------------------------
 
     def upload(self, token: str, bucket: str, path: str, data: bytes, content_type: str) -> None:
-        r = self.http.post(f"{self.url}/storage/v1/object/{bucket}/{quote(path)}", content=data,
+        r = self._send("POST", f"{self.url}/storage/v1/object/{bucket}/{quote(path)}", content=data,
                            headers=self._headers(token, **{"Content-Type": content_type, "x-upsert": "false"}))
         self._raise(r)
 
     def remove(self, token: str, bucket: str, paths: list[str]) -> None:
-        r = self.http.request("DELETE", f"{self.url}/storage/v1/object/{bucket}", json={"prefixes": paths},
+        r = self._send("DELETE", f"{self.url}/storage/v1/object/{bucket}", json={"prefixes": paths},
                               headers=self._headers(token))
         self._raise(r)
 
     def signed_url(self, token: str, bucket: str, path: str, expires_in: int) -> str:
-        r = self.http.post(f"{self.url}/storage/v1/object/sign/{bucket}/{quote(path)}", json={"expiresIn": expires_in},
+        r = self._send("POST", f"{self.url}/storage/v1/object/sign/{bucket}/{quote(path)}", json={"expiresIn": expires_in},
                            headers=self._headers(token))
         self._raise(r)
         signed = r.json().get("signedURL") or r.json().get("signedUrl")

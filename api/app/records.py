@@ -40,6 +40,7 @@ def _fail(e: SupabaseError) -> HTTPException:
         403: ("not_allowed", "You can only use your own animals and analyses."),
         409: ("duplicate", "An animal with this tag already exists."),
         422: ("invalid_data", str(e)),
+        503: ("service_unavailable", str(e)),
     }
     error, message = messages.get(e.status, ("storage_error", "Saving failed; please try again."))
     status = e.status if e.status in messages or e.status == 401 else 502
