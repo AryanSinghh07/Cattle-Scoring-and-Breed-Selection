@@ -1,0 +1,126 @@
+{
+  "_about": "Daily nutrient requirements copied from Kearl (1982). Each table gives the page it came from. Columns per row: body weight kg -> [dry matter intake kg, ME Mcal, total protein g, digestible protein g, Ca g, P g]. See docs/feed-sources.md.",
+  "source": "Kearl, L.C. (1982). Nutrient Requirements of Ruminants in Developing Countries. International Feedstuffs Institute, Utah Agricultural Experiment Station, Utah State University, Logan. https://digitalcommons.usu.edu/etd/4183",
+  "columns": ["dmi_kg", "me_mcal", "cp_g", "dcp_g", "ca_g", "p_g"],
+  "cattle": {
+    "lactating": {
+      "source": "Table 14, p. 85: Lactating cows, first 12 weeks of lactation",
+      "includes_milk": {"kg": 5, "fat_pct": 4.0, "source": "Table 14 footnote e, p. 86: maintenance plus 5 kg of 4% FCM"},
+      "rows": {
+        "250": [6.4, 14.0, 650, 455, 22, 22],
+        "300": [7.3, 15.2, 686, 480, 23, 23],
+        "350": [8.1, 16.4, 721, 505, 24, 24],
+        "400": [8.9, 17.5, 757, 530, 25, 25],
+        "450": [9.6, 18.6, 793, 555, 26, 26],
+        "500": [10.3, 19.7, 821, 575, 27, 27],
+        "550": [11.0, 20.7, 857, 600, 28, 28],
+        "600": [11.7, 21.7, 886, 620, 28, 28]
+      },
+      "errata": {"400.cp_g": "Printed as 557. Footnote b (p. 86) says total protein is calculated from digestible protein; every other row is digestible / 0.70 (455/0.70 = 650 ... 620/0.70 = 886), and 530/0.70 = 757. We use 757."}
+    },
+    "pregnant_dry": {
+      "source": "Table 14, p. 85: Mature cows, last 3 months of gestation",
+      "rows": {
+        "300": [6.9, 12.4, 409, 286, 11, 11],
+        "350": [7.7, 13.9, 444, 311, 12, 12],
+        "400": [8.5, 15.4, 480, 336, 14, 14],
+        "450": [9.3, 16.8, 514, 360, 15, 15],
+        "500": [10.1, 18.2, 546, 382, 15, 15],
+        "550": [10.8, 19.5, 579, 405, 16, 16],
+        "600": [11.5, 20.8, 629, 440, 17, 17]
+      }
+    },
+    "dry": {
+      "source": "Derived from the lactating rows (Table 14, p. 85) as footnote e (p. 86) describes: remove the 5 kg of 4% milk, then divide energy by 1.12 because lactation maintenance is 'about 12% more than the maintenance requirement of mature non-lactating cows'.",
+      "derived_from": "lactating",
+      "energy_factor": 1.12
+    },
+    "milk_per_kg": {
+      "source": "Table 15, p. 87: Nutrient constituents of cattle milk at different fat levels (per kg milk). Columns: [ME Mcal, total protein g, digestible protein g, Ca g, P g]",
+      "rows": {
+        "2.5": [0.93, 57, 40, 2.4, 1.7],
+        "3.0": [1.00, 64, 45, 2.5, 1.8],
+        "3.5": [1.07, 71, 50, 2.6, 1.9],
+        "4.0": [1.14, 79, 55, 2.7, 2.0],
+        "4.5": [1.21, 86, 60, 2.8, 2.1],
+        "5.0": [1.28, 93, 65, 2.9, 2.2],
+        "5.5": [1.35, 100, 70, 3.0, 2.3],
+        "6.0": [1.42, 107, 75, 3.1, 2.4]
+      }
+    }
+  },
+  "buffalo": {
+    "lactating": {
+      "source": "Table 16, p. 111: Lactating cows producing 4 kg containing 7% fat",
+      "includes_milk": {"kg": 4, "fat_pct": 7.0, "source": "Table 16, p. 111 (row heading)"},
+      "first_lactation_factor": {"1": 1.2, "2": 1.1, "source": "Table 16 footnote d, p. 112: increase all nutrient requirements except vitamin A 20% during the first lactation and 10% during the second"},
+      "rows": {
+        "350": [8.4, 16.8, 865, 537, 27, 21],
+        "400": [9.0, 18.0, 908, 559, 30, 23],
+        "450": [9.6, 19.1, 950, 580, 31, 24],
+        "500": [10.1, 20.2, 988, 600, 33, 25],
+        "550": [10.7, 21.3, 1028, 620, 34, 26],
+        "600": [11.2, 22.4, 1064, 638, 35, 27],
+        "650": [11.7, 23.4, 1098, 659, 36, 28],
+        "700": [12.2, 24.4, 1144, 678, 38, 29],
+        "750": [12.6, 25.3, 1178, 696, 39, 30],
+        "800": [13.2, 26.4, 1214, 714, 40, 31]
+      }
+    },
+    "pregnant_dry": {
+      "source": "Table 16, p. 110: Mature cows, last 3 months of gestation",
+      "rows": {
+        "400": [8.0, 15.2, 644, 354, 23, 18],
+        "450": [8.6, 16.2, 720, 405, 26, 20],
+        "500": [9.3, 17.2, 776, 435, 29, 22],
+        "550": [9.8, 18.2, 832, 470, 31, 24],
+        "600": [10.4, 19.2, 889, 506, 34, 26],
+        "650": [11.0, 20.2, 944, 537, 36, 28],
+        "700": [11.7, 21.2, 992, 557, 39, 30],
+        "750": [12.2, 22.2, 1064, 607, 42, 32],
+        "800": [12.7, 23.2, 1116, 638, 44, 34]
+      }
+    },
+    "dry": {
+      "source": "Table 16, p. 111: Adult non-producing buffalo, maintenance",
+      "rows": {
+        "350": [6.3, 10.1, 423, 205, 14, 11],
+        "400": [7.0, 11.2, 469, 227, 17, 13],
+        "450": [7.6, 12.2, 512, 248, 18, 14],
+        "500": [8.2, 13.2, 553, 268, 20, 15],
+        "550": [8.9, 14.2, 597, 288, 21, 16],
+        "600": [9.5, 15.2, 633, 305, 22, 17],
+        "650": [10.3, 16.1, 683, 327, 23, 18],
+        "700": [10.6, 17.0, 714, 346, 25, 19],
+        "750": [11.0, 17.9, 752, 364, 26, 20],
+        "800": [11.5, 18.8, 788, 382, 27, 21]
+      }
+    },
+    "milk_per_kg": {
+      "source": "Table 17, p. 113: Nutrient constituents of buffaloes milk at different fat levels (per kg milk). Columns: [ME Mcal, total protein g, digestible protein g, Ca g, P g]",
+      "rows": {
+        "4.0": [1.23, 87, 61, 2.7, 2.0],
+        "5.0": [1.40, 98, 69, 2.9, 2.2],
+        "6.0": [1.57, 108, 76, 3.1, 2.4],
+        "7.0": [1.74, 118, 83, 3.3, 2.6],
+        "8.0": [1.91, 128, 90, 3.5, 2.8],
+        "9.0": [2.08, 138, 97, 3.7, 3.0],
+        "10.0": [2.25, 149, 104, 3.9, 3.2],
+        "11.0": [2.42, 159, 111, 4.1, 3.4]
+      }
+    }
+  },
+  "roughage_guide": {
+    "source": "Table 1, p. 10 (from NRC 1976): diet ME concentration and concentrate:roughage ratio, 'a guide when formulating diets'. We use the middle of each printed range.",
+    "rows": {
+      "2.0": 100,
+      "2.3": 72.5,
+      "2.6": 50,
+      "2.8": 27.5,
+      "3.0": 12.5,
+      "3.2": 10
+    },
+    "_rows_mean": "diet ME Mcal/kg DM -> roughage % of dry matter"
+  },
+  "tdn": {"mcal_me_per_kg_tdn": 3.62, "source": "Table 14 footnote a, p. 86: 3.62 Mcal ME = 1 kg TDN"}
+}
