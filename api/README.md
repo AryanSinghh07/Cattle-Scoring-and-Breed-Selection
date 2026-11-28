@@ -35,6 +35,9 @@ Review (reviewers and admins only):
 | GET | `/review/{id}` | One analysis with photos and my existing review |
 | PUT | `/review/{id}` | Confirm or correct BCS and/or breed (submitting again updates my review) |
 | GET | `/review/export/labels` | Reviewed results as training data (`?format=jsonl` or `csv`) |
+| GET | `/ration/feeds` | Feed library (24 feeds) with the source of every value |
+| POST | `/ration/needs` | Daily needs of one cow or buffalo (Kearl 1982) |
+| POST | `/ration/plan` | Cheapest ration from the farmer's own feeds and prices, the Ca/P a mineral supplement must add, and a check of current feeding. No sign-in needed. Sources and method: [docs/feed-sources.md](../docs/feed-sources.md) |
 
 ### Review
 
