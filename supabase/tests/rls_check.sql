@@ -120,24 +120,33 @@ end $$;
 -- ---- Act as reviewer R -------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000c1", "role": "authenticated"}', true);
 
+-- The database may already hold real consented analyses, which a reviewer may
+-- also see, so these checks look only at the two test analyses created above.
 do $$
+declare
+  test_ids uuid[] := array['00000000-0000-4000-8000-00000000ab01', '00000000-0000-4000-8000-00000000ab02']::uuid[];
+  queue_before bigint;
 begin
-  if (select count(*) from public.analyses) <> 1 then
-    raise exception 'FAIL: reviewer should see only the 1 consented analysis';
+  if (select count(*) from public.analyses where id = any (test_ids)) <> 1
+     or not exists (select 1 from public.analyses where id = '00000000-0000-4000-8000-00000000ab02') then
+    raise exception 'FAIL: reviewer should see only the consented test analysis';
   end if;
   if (select count(*) from public.animals) <> 0 then raise exception 'FAIL: reviewer can see animals'; end if;
 
-  if (select count(*) from public.review_queue(10)) <> 1
-     or (select q.id from public.review_queue(10) q) <> '00000000-0000-4000-8000-00000000ab02' then
-    raise exception 'FAIL: review queue should list only the 1 consented analysis';
+  if (select count(*) from public.review_queue(100) q where q.id = any (test_ids)) <> 1
+     or not exists (select 1 from public.review_queue(100) q where q.id = '00000000-0000-4000-8000-00000000ab02') then
+    raise exception 'FAIL: review queue should list the consented test analysis and not the other one';
   end if;
-  if public.review_queue_size() <> 1 then raise exception 'FAIL: review queue size should be 1'; end if;
+  queue_before := public.review_queue_size();
 
   insert into public.reviews (analysis_id, decision, bcs_score, notes)
   values ('00000000-0000-4000-8000-00000000ab02', 'corrected', 3.0, 'rls check');
 
-  if (select count(*) from public.review_queue(10)) <> 0 then
+  if exists (select 1 from public.review_queue(100) q where q.id = any (test_ids)) then
     raise exception 'FAIL: a reviewed analysis is still in the queue';
+  end if;
+  if public.review_queue_size() <> queue_before - 1 then
+    raise exception 'FAIL: review queue size did not drop by 1 after the review';
   end if;
 
   begin
