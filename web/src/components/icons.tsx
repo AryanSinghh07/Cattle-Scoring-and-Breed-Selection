@@ -66,3 +66,12 @@ export const CowIcon = (p: IconProps) => (
 export const PointsIcon = (p: IconProps) => (
   <Svg {...p}><circle cx="6" cy="7" r="2" /><circle cx="18" cy="9" r="2" /><circle cx="9" cy="17" r="2" /><path d="M8 8l8 1M7 9l2 6" /></Svg>
 );
+export const SyringeIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M18 2l4 4" /><path d="M17 7l3-3" /><path d="M19 9L9 19l-4-4L15 5z" /><path d="M9 11l4 4" /><path d="M5 19l-3 3" /></Svg>
+);
+export const PillIcon = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)" /><path d="M9.5 9.5l5 5" /></Svg>
+);
+export const CalendarIcon = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></Svg>
+);
