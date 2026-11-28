@@ -14,7 +14,19 @@ type Ta = Dictionary["animals"];
 type Row = { price: string; now: string; max: string };
 
 const DEFAULT_FAT = { cow: 4, buffalo: 7 } as const; // Kearl's reference milk (see docs/feed-sources.md)
-const toNum = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
+/**
+ * Read a number the way farmers type it: "450", "450 kg", "1,000", "4,5", Hindi digits "४५०".
+ * Returns null when empty and NaN when it isn't a number.
+ */
+function toNum(raw: string | null | undefined): number | null {
+  let s = (raw ?? "")
+    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+    .replace(/\s|kg|किलो|किग्रा|%|₹/gi, "");
+  if (s === "") return null;
+  s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".");
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
 const label = "flex flex-col gap-1.5 text-[15px] font-bold";
 
 export function FeedCalculator({ lang, t, ta, animalParam }: { lang: string; t: T; ta: Ta; animalParam: string | null }) {
@@ -33,6 +45,7 @@ export function FeedCalculator({ lang, t, ta, animalParam }: { lang: string; t: 
   const [rows, setRows] = useState<Record<string, Row>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{ weight?: string; milk?: string }>({});
   const [result, setResult] = useState<{ plan: RationPlan; animal: RationAnimal; offers: FeedOffer[]; animalId: string | null } | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [copied, setCopied] = useState(false);
@@ -73,27 +86,47 @@ export function FeedCalculator({ lang, t, ta, animalParam }: { lang: string; t: 
   }
   const setRow = (id: string, patch: Partial<Row>) => setRows((r) => ({ ...r, [id]: { ...r[id], ...patch } }));
 
-  async function make(e: React.FormEvent) {
+  async function make(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    const w = toNum(weight);
-    if (!w || w < 150 || w > 1000) return setError(t.needWeight);
-    const m = toNum(milk);
-    if (state === "lactating" && (m == null || m < 0 || m > 60)) return setError(t.needMilk);
+    setFieldError({});
+    // Read what is on screen: text typed before the page finished loading never reached React state.
+    const form = e.currentTarget;
+    const read = (name: string, fallback: string) =>
+      (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? fallback;
+    const wRaw = read("weight", weight), mRaw = read("milk", milk), fRaw = read("fat", fat), lRaw = read("lactation", lactation);
+    setWeight(wRaw); setMilk(mRaw); setFat(fRaw); setLactation(lRaw);
+
+    const fail = (fieldName: "weight" | "milk", message: string) => {
+      setFieldError({ [fieldName]: message });
+      const el = form.elements.namedItem(fieldName) as HTMLInputElement | null;
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    const w = toNum(wRaw);
+    if (w == null) return fail("weight", t.needWeight);
+    if (Number.isNaN(w) || w < 150 || w > 1000) return fail("weight", t.weightRange);
+    const m = toNum(mRaw);
+    if (state === "lactating") {
+      if (m == null) return fail("milk", t.needMilk);
+      if (Number.isNaN(m) || m < 0 || m > 60) return fail("milk", t.milkRange);
+    }
+    const fatNum = toNum(fRaw);
     const ids = Object.keys(rows);
     if (!ids.length) return setError(t.needFeed);
 
     const animal: RationAnimal = {
       species, state, weight_kg: w,
       milk_kg: state === "lactating" ? m ?? 0 : 0,
-      fat_pct: state === "lactating" ? toNum(fat) : null,
-      lactation: species === "buffalo" && state === "lactating" ? toNum(lactation) : null,
+      fat_pct: state === "lactating" && fatNum != null && fatNum >= 2 && fatNum <= 12 ? fatNum : null,
+      lactation: species === "buffalo" && state === "lactating" ? toNum(lRaw) : null,
     };
+    const ok = (v: number | null) => (v == null || Number.isNaN(v) || v < 0 ? null : v);
     const offers: FeedOffer[] = ids.map((id) => ({
       id,
-      price_per_kg: toNum(rows[id].price) ?? 0,
-      current_kg: toNum(rows[id].now),
-      max_kg: toNum(rows[id].max),
+      price_per_kg: Math.min(ok(toNum(rows[id].price)) ?? 0, 1000),
+      current_kg: ok(toNum(rows[id].now)),
+      max_kg: ok(toNum(rows[id].max)),
     }));
     setBusy(true);
     try {
@@ -196,25 +229,32 @@ export function FeedCalculator({ lang, t, ta, animalParam }: { lang: string; t: 
 
           <label className={label}>
             {t.weight}
-            <input className={field} inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-            <span className="text-[13px] font-normal text-muted">{t.weightHint}</span>
+            <input className={`${field} ${fieldError.weight ? "border-thin" : ""}`} name="weight" inputMode="decimal" value={weight}
+              aria-invalid={!!fieldError.weight} aria-describedby="weight-msg"
+              onChange={(e) => { setWeight(e.target.value); setFieldError({}); }} />
+            {fieldError.weight
+              ? <span id="weight-msg" role="alert" className="text-[14px] font-bold text-thin">{fieldError.weight}</span>
+              : <span id="weight-msg" className="text-[13px] font-normal text-muted">{t.weightHint}</span>}
           </label>
 
           {state === "lactating" && (
             <>
               <label className={label}>
                 {t.milk}
-                <input className={field} inputMode="decimal" value={milk} onChange={(e) => setMilk(e.target.value)} />
+                <input className={`${field} ${fieldError.milk ? "border-thin" : ""}`} name="milk" inputMode="decimal" value={milk}
+                  aria-invalid={!!fieldError.milk}
+                  onChange={(e) => { setMilk(e.target.value); setFieldError({}); }} />
+                {fieldError.milk && <span role="alert" className="text-[14px] font-bold text-thin">{fieldError.milk}</span>}
               </label>
               <label className={label}>
                 {t.fat}
-                <input className={field} inputMode="decimal" value={fat} onChange={(e) => setFat(e.target.value)} placeholder={String(DEFAULT_FAT[species])} />
+                <input className={field} name="fat" inputMode="decimal" value={fat} onChange={(e) => setFat(e.target.value)} placeholder={String(DEFAULT_FAT[species])} />
                 <span className="text-[13px] font-normal text-muted">{t.fatHint.replace("{fat}", String(DEFAULT_FAT[species]))}</span>
               </label>
               {species === "buffalo" && (
                 <label className={label}>
                   {t.lactation}
-                  <select className={field} value={lactation} onChange={(e) => setLactation(e.target.value)}>
+                  <select className={field} name="lactation" value={lactation} onChange={(e) => setLactation(e.target.value)}>
                     <option value="">–</option>
                     {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}{n === 6 ? "+" : ""}</option>)}
                   </select>

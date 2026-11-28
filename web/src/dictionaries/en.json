@@ -337,6 +337,8 @@
     "making": "Working it out…",
     "needWeight": "Enter the body weight.",
     "needMilk": "Enter how much milk it gives.",
+    "weightRange": "Body weight must be a number between 150 and 1000 kg.",
+    "milkRange": "Milk must be a number between 0 and 60 kg a day.",
     "needFeed": "Tick at least one feed.",
     "errorService": "Can't reach the service. Check your connection and try again.",
     "errorGeneric": "Something went wrong. Please try again.",
