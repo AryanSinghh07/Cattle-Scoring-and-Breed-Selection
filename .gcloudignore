@@ -1,0 +1,19 @@
+# What `gcloud builds submit` uploads: same as .dockerignore (only ml/ and api/ sources are needed).
+node_modules
+dist
+src
+public
+.git
+.github
+**/.venv
+**/__pycache__
+**/.pytest_cache
+ml/outputs
+ml/notebooks
+ml/data
+api/models
+**/.env
+web
+docs
+supabase
+.gcloudignore
