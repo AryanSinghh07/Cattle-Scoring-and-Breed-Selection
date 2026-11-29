@@ -245,19 +245,22 @@ rotation is applied.
 Build from the **repository root**:
 
 ```bash
-docker build -f api/Dockerfile -t gopalan-api .
-docker run -p 7860:7860 -v "$PWD/api/models:/app/api/models" gopalan-api
+docker build -f api/Dockerfile -t cattle-api .
+docker run -p 7860:7860 cattle-api
 ```
 
-Port 7860 and user id 1000 match Hugging Face Docker Spaces. The Mask R-CNN
-weights are downloaded during the build.
+The container listens on `$PORT` (Cloud Run sets it) or 7860 when `PORT` is
+unset. The Mask R-CNN weights and the breed model (from the public Hugging Face
+repo) are downloaded **during the build**, so a new instance starts without
+downloading anything. Build with `--build-arg BREED_MODEL_REPO=` to leave the
+breed model out.
 
 ## Models and hosting
 
 | What | Where | Status |
 |---|---|---|
 | Breed model (public model repo) | https://huggingface.co/thearyansingh/cattle-breed-classifier | ✅ published |
-| API | Runs locally (`uvicorn`, see [Run locally](#run-locally)) | Online hosting planned on **Google Cloud Run** |
+| API | **Google Cloud Run**, region Mumbai (`asia-south1`), service `cattle-analysis-api`; see [below](#hosting-on-google-cloud-run) | Locally with `uvicorn` for development |
 
 The names describe the service, not the brand, so they stay valid if the
 website is renamed.
@@ -282,6 +285,54 @@ Pin a version with `GOPALAN_BREED_MODEL_REVISION`.
 Tip: if an upload hangs with no progress on Windows, set `HF_HUB_DISABLE_XET=1`
 to use the classic upload method (it shows a progress bar).
 
+### Hosting on Google Cloud Run
+
+Cloud Run runs the Docker image on demand and scales to zero when nobody uses
+it, so a small project usually stays within the
+[free monthly allowance](https://cloud.google.com/run/pricing). Billing must
+still be enabled on the project.
+
+**One-time setup**
+
+1. Install the Google Cloud CLI (Windows): `winget install Google.CloudSDK`,
+   then open a new terminal and run `gcloud auth login` (it opens the browser).
+2. In the [Google Cloud console](https://console.cloud.google.com/), create a
+   project (note its **project id**) and link a billing account.
+3. **Set a budget alert:** Billing → Budgets & alerts → Create budget, for this
+   project, with e-mail alerts at 50%, 90% and 100%. A budget only alerts; it
+   does not stop the service.
+
+**Deploy** (from the repository root, in Git Bash):
+
+```bash
+GCP_PROJECT=<project-id> bash api/scripts/deploy_cloud_run.sh
+```
+
+The script enables the needed Google APIs, creates an Artifact Registry
+repository (`cattle-api`), builds the image with Cloud Build
+(`api/cloudbuild.yaml`, about 10 minutes the first time) and deploys the
+service with these settings:
+
+| Setting | Value | Why |
+|---|---|---|
+| Region | `asia-south1` (Mumbai) | closest to farmers in India |
+| Memory / CPU | 2 GiB / 2 vCPU, start-up CPU boost | an analysis peaks at about 0.9 GB |
+| Concurrency | 2 requests per instance | keeps two analyses within the memory |
+| Instances | 0 to 2 | scales to zero when idle; caps the cost |
+| Timeout | 120 s | an analysis takes a few seconds |
+| Session affinity | on | `/recompute` uses the photo cached by `/analyze` on the same instance |
+| Access | public (`--allow-unauthenticated`) | the website calls it from the browser |
+
+Environment variables (all public, no secrets): `GOPALAN_SUPABASE_URL` and
+`GOPALAN_SUPABASE_PUBLISHABLE_KEY` (read from `api/.env` if not set) and
+`GOPALAN_ALLOWED_ORIGINS` (override with `ALLOWED_ORIGINS='["https://…"]'`). The
+script refuses to send a Supabase secret key. Other options: `GCP_REGION`,
+`CLOUD_RUN_SERVICE`, `ARTIFACT_REPO`.
+
+After deploying, set `NEXT_PUBLIC_API_URL` in the website to the printed
+`https://…run.app` address. The first request after an idle period starts a new
+instance, which takes a little longer (cold start).
+
 ### Hugging Face Spaces (needs PRO)
 
 `scripts/deploy_space.py` deploys the API as a Hugging Face **Docker Space**.
@@ -298,7 +349,7 @@ python scripts/deploy_space.py --space thearyansingh/cattle-analysis-api \
 ```
 
 The API needs about 2 GB of memory (PyTorch + Mask R-CNN), so hosting tiers
-with 512 MB are too small.
+with 512 MB are too small. Google Cloud Run (above) is the current host.
 
 ## Tests
 
