@@ -1,0 +1,10 @@
+# Google Cloud Build: builds api/Dockerfile from the repository root and pushes
+# it to Artifact Registry. Used by api/scripts/deploy_cloud_run.sh:
+#   gcloud builds submit --config api/cloudbuild.yaml --substitutions _IMAGE=<image> .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "api/Dockerfile", "-t", "${_IMAGE}", "."]
+images:
+  - "${_IMAGE}"
+# Default build machine on purpose: Cloud Build's free daily build minutes only cover it.
+timeout: 1800s
