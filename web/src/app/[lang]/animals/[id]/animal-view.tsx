@@ -17,8 +17,8 @@ type T = Dictionary["animals"];
 
 export const animalTitle = (a: Animal, t: T) => a.name || (a.tag_id ? t.tag.replace("{tag}", a.tag_id) : t.unnamed);
 
-export function AnimalView({ lang, id, t, tf, tr, appName, labels }: {
-  lang: string; id: string; t: T; tf: Dictionary["feed"]; tr: Dictionary["reminders"]; appName: string;
+export function AnimalView({ lang, id, t, tf, tr, ts, appName, labels }: {
+  lang: string; id: string; t: T; tf: Dictionary["feed"]; tr: Dictionary["reminders"]; ts: Dictionary["schedules"]; appName: string;
   labels: Record<string, string>;
 }) {
   const session = useRequireSession(lang, `/${lang}/animals/${id}`);
@@ -128,7 +128,7 @@ export function AnimalView({ lang, id, t, tf, tr, appName, labels }: {
         )}
       </section>
 
-      <AnimalReminders lang={lang} t={tr} ta={t} animal={animal} appName={appName} />
+      <AnimalReminders lang={lang} t={tr} ta={t} ts={ts} animal={animal} appName={appName} />
 
       <FeedPlans lang={lang} t={tf} animalId={animal.id} />
     </div>

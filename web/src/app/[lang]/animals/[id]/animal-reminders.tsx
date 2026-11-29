@@ -3,16 +3,18 @@
 import { useEffect, useState } from "react";
 import { ReminderForm } from "@/components/reminder-form";
 import { applyChange, ReminderItem } from "@/components/reminder-list";
+import { SuggestedReminders } from "@/components/suggested-reminders";
 import type { Dictionary } from "@/i18n";
 import type { Animal } from "@/lib/api";
 import { listOpen, type Reminder } from "@/lib/reminders";
 
-/** Open reminders of one animal, with an add form. */
-export function AnimalReminders({ lang, t, ta, animal, appName }: {
-  lang: string; t: Dictionary["reminders"]; ta: Dictionary["animals"]; animal: Animal; appName: string;
+/** Open reminders of one animal, with an add form and suggested schedules. */
+export function AnimalReminders({ lang, t, ta, ts, animal, appName }: {
+  lang: string; t: Dictionary["reminders"]; ta: Dictionary["animals"]; ts: Dictionary["schedules"];
+  animal: Animal; appName: string;
 }) {
   const [list, setList] = useState<Reminder[] | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [panel, setPanel] = useState<"none" | "add" | "suggest">("none");
 
   useEffect(() => {
     listOpen(animal.id).then(setList, () => setList([]));
@@ -22,17 +24,26 @@ export function AnimalReminders({ lang, t, ta, animal, appName }: {
     <section className="flex flex-col gap-3 rounded-card bg-surface p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[17px] font-bold">{t.forAnimal}</h2>
-        {!adding && <button type="button" onClick={() => setAdding(true)} className="font-bold text-forest">+ {t.add}</button>}
+        {panel === "none" && (
+          <div className="flex flex-wrap gap-4">
+            <button type="button" onClick={() => setPanel("suggest")} className="font-bold text-forest">✦ {ts.open}</button>
+            <button type="button" onClick={() => setPanel("add")} className="font-bold text-forest">+ {t.add}</button>
+          </div>
+        )}
       </div>
-      {adding && (
+      {panel === "add" && (
         <div className="rounded-card border-2 border-line">
           <ReminderForm t={t} ta={ta} animals={[animal]} fixedAnimal={animal.id}
-            onCancel={() => setAdding(false)}
-            onSaved={(r) => { setAdding(false); setList((l) => applyChange(l ?? [], r)); }} />
+            onCancel={() => setPanel("none")}
+            onSaved={(r) => { setPanel("none"); setList((l) => applyChange(l ?? [], r)); }} />
         </div>
       )}
+      {panel === "suggest" && (
+        <SuggestedReminders lang={lang} t={ts} animal={animal} onClose={() => setPanel("none")}
+          onAdded={(made) => setList((l) => made.reduce((acc, r) => applyChange(acc, r), l ?? []))} />
+      )}
       {list === null ? null : list.length === 0 ? (
-        !adding && <p className="text-[15px] text-muted">{t.noneForAnimal}</p>
+        panel === "none" && <p className="text-[15px] text-muted">{t.noneForAnimal}</p>
       ) : (
         <ul className="flex flex-col gap-2 [&>li]:border-2 [&>li]:border-[#efe8da]">
           {list.map((r) => (
