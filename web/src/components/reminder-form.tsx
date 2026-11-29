@@ -34,7 +34,7 @@ export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAni
   const [animalId, setAnimalId] = useState(reminder?.animal_id ?? fixedAnimal ?? defaultAnimal ?? "");
   const [date, setDate] = useState(localDate(start));
   const [time, setTime] = useState(localTime(start));
-  const [repeat, setRepeat] = useState<Repeat>(reminder?.repeat ?? "none");
+  const [repeat, setRepeat] = useState<Repeat>(reminder?.repeat ?? "daily"); // a new reminder starts as daily feeding
   const [days, setDays] = useState(String(reminder?.repeat_days ?? 21));
   const [alarm, setAlarm] = useState<number>(reminder?.alarm_minutes ?? 0);
   const [notes, setNotes] = useState(reminder?.notes ?? "");
@@ -91,7 +91,7 @@ export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAni
       </fieldset>
 
       {kind === "breeding" && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t.what}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.kinds.breeding}>
           {Object.values(t.breedingQuick).map((q) => (
             <button key={q} type="button" onClick={() => { setTitle(q); setTitleTouched(true); }} className={chip(title === q)}>{q}</button>
           ))}

@@ -398,7 +398,7 @@
     "today": "Today",
     "upcoming": "Coming up",
     "empty": "No reminders yet. Add your first one.",
-    "nothingToday": "Nothing due today.",
+    "nothingToday": "nothing due.",
     "kinds": {
       "feeding": "Feeding",
       "vaccination": "Vaccination",
