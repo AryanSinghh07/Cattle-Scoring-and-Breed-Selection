@@ -22,6 +22,8 @@ RUN pip install --upgrade pip && pip install -r api/requirements.txt
 
 COPY ml/gopalan_ml ml/gopalan_ml
 COPY api/app api/app
+# The breed model is downloaded into api/models below, as the unprivileged user.
+RUN mkdir -p api/models && chown user:user api/models
 
 USER user
 ENV HOME=/home/user \
