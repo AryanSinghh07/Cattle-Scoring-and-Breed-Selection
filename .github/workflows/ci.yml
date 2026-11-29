@@ -60,6 +60,9 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
+      - name: Reminder schedule checks
+        run: npm run test:schedules
+
       - name: Build
         run: npm run build
 
