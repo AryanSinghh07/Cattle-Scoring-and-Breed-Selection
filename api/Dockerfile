@@ -1,7 +1,7 @@
 # CPU image for the API. Build from the repository root:
 #   docker build -f api/Dockerfile -t cattle-api .
 #   docker run -p 7860:7860 cattle-api
-# The container listens on $PORT (Cloud Run sets it), or 7860 when PORT is unset.
+# The container listens on $PORT (hosting services may set it), or 7860 when PORT is unset.
 # User id 1000 also matches Hugging Face Docker Spaces.
 
 FROM python:3.12-slim

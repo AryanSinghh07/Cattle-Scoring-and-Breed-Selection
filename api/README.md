@@ -249,7 +249,7 @@ docker build -f api/Dockerfile -t cattle-api .
 docker run -p 7860:7860 cattle-api
 ```
 
-The container listens on `$PORT` (Cloud Run sets it) or 7860 when `PORT` is
+The container listens on `$PORT` (hosting services may set it) or 7860 when `PORT` is
 unset. The Mask R-CNN weights and the breed model (from the public Hugging Face
 repo) are downloaded **during the build**, so a new instance starts without
 downloading anything. Build with `--build-arg BREED_MODEL_REPO=` to leave the
@@ -260,7 +260,7 @@ breed model out.
 | What | Where | Status |
 |---|---|---|
 | Breed model (public model repo) | https://huggingface.co/thearyansingh/cattle-breed-classifier | ✅ published |
-| API | **Google Cloud Run**, region Mumbai (`asia-south1`), service `cattle-analysis-api`; see [below](#hosting-on-google-cloud-run) | Locally with `uvicorn` for development |
+| API | **Azure Container Apps** (Central India), app `cattle-analysis-api`, image on ghcr.io; see [below](#hosting-on-azure-container-apps-free) | Locally with `uvicorn` for development |
 
 The names describe the service, not the brand, so they stay valid if the
 website is renamed.
@@ -285,53 +285,59 @@ Pin a version with `GOPALAN_BREED_MODEL_REVISION`.
 Tip: if an upload hangs with no progress on Windows, set `HF_HUB_DISABLE_XET=1`
 to use the classic upload method (it shows a progress bar).
 
-### Hosting on Google Cloud Run
+### Hosting on Azure Container Apps (free)
 
-Cloud Run runs the Docker image on demand and scales to zero when nobody uses
-it, so a small project usually stays within the
-[free monthly allowance](https://cloud.google.com/run/pricing). Billing must
-still be enabled on the project.
+The API runs on **Azure Container Apps** under an **Azure for Students**
+subscription: no credit card, $100 credit for 12 months, plus Container Apps'
+monthly free allowance (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million
+requests). It scales to zero when idle, so normal use stays within the free
+allowance. Google Cloud Run was dropped because enabling billing asked for a
+large up-front amount; Hugging Face Docker and Gradio Spaces now need PRO.
+
+**The image** is built by GitHub Actions
+([`.github/workflows/api-image.yml`](../.github/workflows/api-image.yml)) and
+published to GitHub Container Registry as
+`ghcr.io/aryansinghh07/cattle-analysis-api`: tags `latest` and the short commit
+on `main`, and `pr-<number>` for pull requests. The package must be **public**
+(GitHub → your profile → Packages → `cattle-analysis-api` → Package settings →
+Change visibility) so Azure can pull it without a password.
 
 **One-time setup**
 
-1. Install the Google Cloud CLI (Windows): `winget install Google.CloudSDK`,
-   then open a new terminal and run `gcloud auth login` (it opens the browser).
-2. In the [Google Cloud console](https://console.cloud.google.com/), create a
-   project (note its **project id**) and link a billing account.
-3. **Set a budget alert:** Billing → Budgets & alerts → Create budget, for this
-   project, with e-mail alerts at 50%, 90% and 100%. A budget only alerts; it
-   does not stop the service.
+1. Activate [Azure for Students](https://azure.microsoft.com/free/students)
+   with your college e-mail.
+2. Install the Azure CLI: `winget install Microsoft.AzureCLI`, open a new
+   terminal and run `az login` (it opens the browser).
 
-**Deploy** (from the repository root, in Git Bash):
+**Deploy or update** (from the repository root, in Git Bash):
 
 ```bash
-GCP_PROJECT=<project-id> bash api/scripts/deploy_cloud_run.sh
+bash api/scripts/deploy_azure.sh                  # the "latest" image
+IMAGE_TAG=pr-55 bash api/scripts/deploy_azure.sh  # test a pull request's image
 ```
 
-The script enables the needed Google APIs, creates an Artifact Registry
-repository (`cattle-api`), builds the image with Cloud Build
-(`api/cloudbuild.yaml`, about 10 minutes the first time) and deploys the
-service with these settings:
+The script creates the resource group `cattle-api-rg`, the environment
+`cattle-api-env` (Central India, no paid log workspace) and the app
+`cattle-analysis-api`, or updates the image if the app exists:
 
 | Setting | Value | Why |
 |---|---|---|
-| Region | `asia-south1` (Mumbai) | closest to farmers in India |
-| Memory / CPU | 2 GiB / 2 vCPU, start-up CPU boost | an analysis peaks at about 0.9 GB |
-| Concurrency | 2 requests per instance | keeps two analyses within the memory |
-| Instances | 0 to 2 | scales to zero when idle; caps the cost |
-| Timeout | 120 s | an analysis takes a few seconds |
-| Session affinity | on | `/recompute` uses the photo cached by `/analyze` on the same instance |
-| Access | public (`--allow-unauthenticated`) | the website calls it from the browser |
+| Region | `centralindia` (Pune) | close to farmers in India |
+| CPU / memory | 1 vCPU / 2 GiB | an analysis peaks at about 0.9 GB |
+| Replicas | 0 to 2, at most 2 requests at a time each | free while idle; caps the cost |
+| Sticky sessions | on | `/recompute` uses the photo cached by `/analyze` on the same replica |
+| Ingress | external, HTTPS, port 7860 | the website calls it from the browser |
 
 Environment variables (all public, no secrets): `GOPALAN_SUPABASE_URL` and
 `GOPALAN_SUPABASE_PUBLISHABLE_KEY` (read from `api/.env` if not set) and
 `GOPALAN_ALLOWED_ORIGINS` (override with `ALLOWED_ORIGINS='["https://…"]'`). The
-script refuses to send a Supabase secret key. Other options: `GCP_REGION`,
-`CLOUD_RUN_SERVICE`, `ARTIFACT_REPO`.
+script refuses to send a Supabase secret key. Other options: `AZURE_LOCATION`,
+`AZURE_GROUP`, `AZURE_ENVIRONMENT`, `AZURE_APP`, `IMAGE`.
 
 After deploying, set `NEXT_PUBLIC_API_URL` in the website to the printed
-`https://…run.app` address. The first request after an idle period starts a new
-instance, which takes a little longer (cold start).
+`https://…azurecontainerapps.io` address. The first request after an idle
+period starts a replica and pulls the image, which can take a minute or two
+(cold start). Live logs: `az containerapp logs show -n cattle-analysis-api -g cattle-api-rg --follow`.
 
 ### Hugging Face Spaces (needs PRO)
 
@@ -349,7 +355,7 @@ python scripts/deploy_space.py --space thearyansingh/cattle-analysis-api \
 ```
 
 The API needs about 2 GB of memory (PyTorch + Mask R-CNN), so hosting tiers
-with 512 MB are too small. Google Cloud Run (above) is the current host.
+with 512 MB are too small. Azure Container Apps (above) is the current host.
 
 ## Tests
 
