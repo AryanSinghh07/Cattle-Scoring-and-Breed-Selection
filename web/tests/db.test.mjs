@@ -126,6 +126,18 @@ const report = (ok, msg) => {
   report((await as(A, "select status from public.tickets where id = $1", [tid])).rows[0]?.status === "open", "owner's reply opens it again");
   report((await as(A, "update public.ticket_messages set body = 'edited' where ticket_id = $1 returning id", [tid])).rows.length === 0, "messages cannot be edited");
   report((await as(A, "delete from public.ticket_messages where ticket_id = $1 returning id", [tid])).rows.length === 0, "messages cannot be deleted");
+
+  // "Send to review queue" (#35 part 2): a ticket's analysis jumps ahead of less confident ones
+  const consented = async (confidence) => (await db.query(
+    `insert into public.analyses (owner_id, points, photo_consent, photos, bcs_confidence)
+     values ($1, '{}', true, '{"side": "x/side.jpg"}', $2) returning id`, [A, confidence])).rows[0].id;
+  const unsure = await consented(0.1), reported = await consented(0.9);
+  const t2 = (await as(A, "select public.create_ticket('wrong_score', 'Reported result', 'please review', $1) as id", [reported])).rows[0]?.id;
+  const firstInQueue = async () => (await as(ADM, "select id from public.review_queue(10)")).rows[0]?.id;
+  report(await firstInQueue() === unsure, "before sending: least confident analysis is first in the queue");
+  report(await works(ADM, "update public.tickets set sent_to_review_at = now() where id = $1", [t2]), "admin can send a ticket's analysis to review");
+  report(await firstInQueue() === reported, "after sending: the reported analysis is first in the queue");
+  report(await fails(A, "update public.tickets set sent_to_review_at = null where id = $1", [t2]), "owner cannot undo the review flag");
 }
 
 if (failed) {
