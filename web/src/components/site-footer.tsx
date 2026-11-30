@@ -34,6 +34,8 @@ export function SiteFooter({ lang, t }: { lang: string; t: Dictionary }) {
           <Link className={link} href={`/${lang}/health`}>{t.home.healthHelp}</Link>
           <Link className={link} href={`/${lang}/guide`}>{t.home.photoGuide}</Link>
           <Link className={link} href={`/${lang}/marker`}>{t.home.printMarker}</Link>
+          <Link className={link} href={`/${lang}/faq`}>{t.home.faq}</Link>
+          <Link className={link} href={`/${lang}/about`}>{t.home.about}</Link>
         </div>
       </div>
       <div className="border-t border-white/10">

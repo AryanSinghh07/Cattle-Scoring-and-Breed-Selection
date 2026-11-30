@@ -11,7 +11,6 @@ import { getDictionary, hasLocale, locales } from "@/i18n";
  */
 const SECTIONS = {
   help: { en: "Help & support", hi: "मदद और सहायता", issue: 35 },
-  guide: { en: "Photo guide", hi: "फ़ोटो गाइड", issue: 37 },
 } as const;
 
 type Section = keyof typeof SECTIONS;
@@ -41,6 +40,10 @@ async function ComingSoon({ params }: Pick<PageProps<"/[lang]/[section]">, "para
       <span className="self-start rounded-full bg-soil-soft px-3 py-0.5 text-[13px] font-bold text-soil">{t.common.comingSoon}</span>
       <h1 className="text-2xl font-extrabold">{s[lang]}</h1>
       <p className="text-base text-muted">{t.common.comingSoonText}</p>
+      <p className="text-base">
+        {t.common.seeFaq}{" "}
+        <Link href={`/${lang}/faq`} className="font-bold text-forest">{t.home.faq}</Link>
+      </p>
       <Link href={`/${lang}`} className="mt-2 flex min-h-12 items-center gap-2 font-bold text-forest">
         <ArrowLeftIcon size={20} />
         {t.common.backHome}
