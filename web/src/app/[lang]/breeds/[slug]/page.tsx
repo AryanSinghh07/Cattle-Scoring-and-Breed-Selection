@@ -91,6 +91,11 @@ export default async function BreedPage({ params }: PageProps<"/[lang]/breeds/[s
             </dl>
           </section>
           <p className="text-[14px] text-muted">{t.yieldNote}</p>
+          {b.recognised ? (
+            <p className="flex items-center gap-1.5 text-[14px] font-bold text-forest-dark"><CameraIcon size={16} />{t.recognised}</p>
+          ) : (
+            <p className="rounded-control bg-soil-soft px-4 py-3 text-[14px] text-soil">{t.notRecognised}</p>
+          )}
         </div>
       </div>
 

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale, locales } from "@/i18n";
 import { BREED_GUIDE, type BreedGuide } from "@/lib/breed-guide";
-import { BreedPhoto, PurposeChip, milkText } from "./breed-ui";
+import { CameraIcon } from "@/components/icons";
+import { BreedPhoto, PurposeChip, fatText, milkText } from "./breed-ui";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -31,7 +32,15 @@ export default async function BreedsPage({ params }: PageProps<"/[lang]/breeds">
         <li key={b.slug}>
           <Link href={`/${lang}/breeds/${b.slug}`}
             className="group flex h-full flex-col overflow-hidden rounded-card bg-surface text-ink no-underline shadow-[0_2px_10px_rgba(30,42,30,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(30,42,30,0.14)]">
-            <BreedPhoto breed={b} lang={lang} t={t} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+            <div className="relative">
+              <BreedPhoto breed={b} lang={lang} t={t} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+              {b.recognised && (
+                <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-bold text-forest-dark shadow">
+                  <CameraIcon size={14} />
+                  {t.recognised}
+                </span>
+              )}
+            </div>
             <div className="flex flex-1 flex-col gap-2 p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-lg font-extrabold group-hover:text-forest">{name(b)}</h3>
@@ -75,7 +84,7 @@ export default async function BreedsPage({ params }: PageProps<"/[lang]/breeds">
         <h2 className="text-2xl font-extrabold">{t.compare}</h2>
         <p className="text-[15px] text-muted">{t.compareText}</p>
         <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-          <table className="w-full min-w-[520px] border-collapse text-left text-[15px]">
+          <table className="w-full min-w-130 border-collapse text-left text-[15px]">
             <thead>
               <tr className="border-b-2 border-line text-[13px] uppercase tracking-wide text-muted">
                 <th scope="col" className="py-2 pr-3">{t.breed}</th>
@@ -98,7 +107,7 @@ export default async function BreedsPage({ params }: PageProps<"/[lang]/breeds">
                       <span className="whitespace-nowrap font-semibold">{milkText(b.milk, t, lang)}</span>
                     </div>
                   </td>
-                  <td className="py-2.5 text-right font-semibold">{b.milk.fat != null ? `${b.milk.fat}%` : "–"}</td>
+                  <td className="whitespace-nowrap py-2.5 text-right font-semibold">{b.milk.fat != null ? `${b.milk.fat}%` : fatText(b.milk, t) ?? "–"}</td>
                 </tr>
               ))}
             </tbody>

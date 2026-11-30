@@ -1,5 +1,6 @@
 /**
- * Breed guide content for the 16 breeds the model knows.
+ * Breed guide content: the 16 breeds the model knows plus 12 other popular
+ * Indian breeds (marked `recognised: false`).
  *
  * Every fact and number comes from the NDDB Dairy Knowledge Portal breed
  * articles ("Compiled by Animal Breeding Group, NDDB from the Information
@@ -36,6 +37,8 @@ export type BreedGuide = BreedInfo & {
   milk: Milk;
   source: string;
   photo?: Photo;
+  /** true for the 16 breeds the breed model can recognise from a photo */
+  recognised: boolean;
 };
 
 const DK = "https://www.dairyknowledge.in/article/";
@@ -48,7 +51,7 @@ const commons = (file: string, artist: string, lic: typeof BY_SA_3): Photo => ({
   ...lic,
 });
 
-type Entry = Omit<BreedGuide, keyof BreedInfo>;
+type Entry = Omit<BreedGuide, keyof BreedInfo | "recognised">;
 
 const GUIDE: Record<string, Entry> = {
   gir: {
@@ -498,9 +501,218 @@ const GUIDE: Record<string, Entry> = {
     milk: { avg: 1039, min: 760, max: 1500, fat: 8.25, fatMin: 7, fatMax: 8.8 },
     source: `${DK}nagpuri`,
   },
+
+  // ---- Popular breeds the photo check does not recognise (yet) ----
+  tharparkar: {
+    purpose: "dual",
+    aka: { en: ["White Sindhi", "Grey Sindhi", "Thari"], hi: ["सफ़ेद सिंधी", "ग्रे सिंधी", "थारी"] },
+    home: { en: "Kutch (Gujarat) and Barmer, Jaisalmer and Jodhpur (Rajasthan); originally from Sindh", hi: "कच्छ (गुजरात) और बाड़मेर, जैसलमेर व जोधपुर (राजस्थान); मूल रूप से सिंध से" },
+    look: {
+      en: ["Medium, compact body; white or light grey coat", "Face and legs darker than the body; bulls darker on the neck, hump and quarters", "Coat gets darker in winter"],
+      hi: ["मध्यम, गठीला शरीर; सफ़ेद या हल्का धूसर रंग", "चेहरा और पैर शरीर से गहरे; सांडों की गर्दन, कूबड़ और पुट्ठे गहरे", "सर्दियों में रंग गहरा हो जाता है"],
+    },
+    notes: {
+      en: ["Disease resistant; survives drought on desert grass (sewan)", "Good animals on farms have given over 3,000 litres in a lactation", "Used at NDRI, Karnal to develop the Karan Fries crossbreed"],
+      hi: ["रोग-प्रतिरोधी; सूखे में सेवण घास पर भी जी लेती है", "फ़ार्म पर अच्छे पशुओं ने एक ब्यांत में 3,000 लीटर से अधिक दूध दिया है", "एनडीआरआई, करनाल में 'करन फ़्राइज़' संकर नस्ल बनाने में उपयोग"],
+    },
+    milk: { avg: 1749, min: 913, max: 2147 },
+    source: `${DK}tharparkar`,
+    photo: commons("Tharparkar 02.JPG", "Pavanaja", BY_SA_3),
+  },
+  hariana: {
+    purpose: "dual",
+    aka: { en: ["Hisar", "Hansi"], hi: ["हिसार", "हांसी"] },
+    home: { en: "Haryana: Hisar, Rohtak, Sonipat, Gurugram, Jind and Jhajjar", hi: "हरियाणा: हिसार, रोहतक, सोनीपत, गुरुग्राम, जींद और झज्जर" },
+    look: {
+      en: ["White or light grey; bulls darker between the fore and hind quarters", "Long, narrow face with a bony bump at the top of the head", "Small horns"],
+      hi: ["सफ़ेद या हल्का धूसर; सांडों में आगे और पीछे के बीच का हिस्सा गहरा", "लंबा, पतला चेहरा, सिर के ऊपर हड्डी का उभार", "छोटे सींग"],
+    },
+    notes: {
+      en: ["Kept mainly for strong bullocks; cows also give a fair amount of milk", "Good cows give up to 1,700 kg in a lactation"],
+      hi: ["मुख्यतः ताक़तवर बैलों के लिए पाली जाती है; गायें भी ठीक-ठाक दूध देती हैं", "अच्छी गायें एक ब्यांत में 1,700 किलो तक दूध देती हैं"],
+    },
+    milk: { avg: 997, approx: true, min: 693, max: 1745 },
+    source: `${DK}hariana`,
+    photo: commons("Hariana 02.JPG", "Pavanaja", BY_SA_3),
+  },
+  deoni: {
+    purpose: "draught",
+    aka: { en: ["Dongarpati", "Dongri", "Wannera", "Waghyd", "Balankya", "Shevera"], hi: ["डोंगरपट्टी", "डोंगरी", "वानेरा", "वाघ्या", "बालंक्या", "शेवेरा"] },
+    home: { en: "Marathwada, Maharashtra: Deoni, Udgir and Ahmadpur in Latur district", hi: "मराठवाड़ा, महाराष्ट्र: लातूर ज़िले के देवनी, उदगीर और अहमदपुर" },
+    look: {
+      en: ["Usually spotted black and white", "Three types: all white (Balankya), white with a partly black face (Wannera), black-and-white spotted (Waghyd)", "Drooping ears, slightly bulging forehead, small blunt horns"],
+      hi: ["आमतौर पर काले-सफ़ेद धब्बेदार", "तीन प्रकार: पूरी सफ़ेद (बालंक्या), सफ़ेद पर आंशिक काला चेहरा (वानेरा), काले-सफ़ेद धब्बेदार (वाघ्या)", "लटकते कान, थोड़ा उभरा माथा, छोटे भोंथरे सींग"],
+    },
+    notes: {
+      en: ["Developed from Gir, Dangi and local cattle", "Bullocks do heavy work and can be used up to 12 years of age"],
+      hi: ["गिर, डांगी और स्थानीय पशुओं के मेल से बनी", "बैल भारी काम करते हैं और 12 साल की उम्र तक काम आते हैं"],
+    },
+    milk: { avg: 868, min: 638, max: 1229, fat: 4.3, fatMin: 2.5, fatMax: 5.3 },
+    source: `${DK}deoni`,
+    photo: commons("Deoni 02.JPG", "Pavanaja", BY_SA_3),
+  },
+  kangayam: {
+    purpose: "draught",
+    aka: { en: ["Kanganad", "Kongu"], hi: ["कंगनाड", "कोंगु"] },
+    home: { en: "Western Tamil Nadu: Coimbatore, Erode, Dindigul, Karur and Namakkal", hi: "पश्चिमी तमिलनाडु: कोयंबटूर, इरोड, डिंडीगुल, करूर और नामक्कल" },
+    look: {
+      en: ["Red at birth, turning grey by about 6 months", "Grey or white; bulls have dark markings on the head, neck, hump and quarters", "Dark eyes with black rings around them", "Long, strong horns curving into a crescent"],
+      hi: ["जन्म के समय लाल, लगभग 6 महीने में धूसर हो जाते हैं", "धूसर या सफ़ेद; सांडों के सिर, गर्दन, कूबड़ और पुट्ठों पर गहरे निशान", "आँखों के चारों ओर काले घेरे", "लंबे, मज़बूत सींग, अर्धचंद्र आकार में मुड़े"],
+    },
+    notes: {
+      en: ["Bullocks do farm work and haul sugarcane loads", "Traditionally raised by grazing on dry pasture land"],
+      hi: ["बैल खेती और गन्ने की ढुलाई में काम आते हैं", "परंपरागत रूप से सूखे चरागाहों पर चराकर पाले जाते हैं"],
+    },
+    milk: { avg: 540, fat: 3.9, fatMin: 1.6, fatMax: 7.7 },
+    source: `${DK}kangayam`,
+    photo: commons("Kangayam 01.JPG", "Pavanaja", BY_SA_3),
+  },
+  khillar: {
+    purpose: "draught",
+    aka: { en: ["Mandeshi", "Shikari", "Thillar"], hi: ["माणदेशी", "शिकारी", "थिल्लार"] },
+    home: { en: "South Maharashtra (Pune, Satara, Sangli, Solapur, Kolhapur, Osmanabad) and North Karnataka (Belagavi, Vijayapura, Dharwad, Kalaburagi, Bagalkot)", hi: "दक्षिण महाराष्ट्र (पुणे, सातारा, सांगली, सोलापुर, कोल्हापुर, उस्मानाबाद) और उत्तर कर्नाटक (बेलगावी, विजयपुरा, धारवाड़, कलबुर्गी, बागलकोट)" },
+    look: {
+      en: ["Compact, tight-skinned body like a cylinder, with strong legs", "Long pointed horns that go back, then bow upwards", "Greyish-white; males darker on the quarters (the Tapti type is white with a carrot-coloured nose and hooves)"],
+      hi: ["गठीला, कसी चमड़ी वाला बेलन जैसा शरीर, मज़बूत पैर", "लंबे नुकीले सींग जो पीछे जाकर धनुष की तरह ऊपर मुड़ते हैं", "धूसर-सफ़ेद; नर के पुट्ठे गहरे (तापी प्रकार सफ़ेद, गाजर रंग की नाक और खुर)"],
+    },
+    notes: {
+      en: ["Bullocks are fast and powerful and can travel miles without tiring", "Believed to come from Hallikar or Amritmahal cattle"],
+      hi: ["बैल तेज़ और ताक़तवर, बिना थके मीलों चल सकते हैं", "हल्लीकर या अमृतमहल नस्ल से बनी मानी जाती है"],
+    },
+    milk: { avg: 451, min: 240, max: 515, fat: 4.2 },
+    source: `${DK}khillar`,
+    photo: commons("Khilari 01.JPG", "Pavanaja", BY_SA_3),
+  },
+  nagori: {
+    purpose: "draught",
+    aka: { en: [], hi: [] },
+    home: { en: "Rajasthan: Nagaur, Jodhpur and Bikaner (Nokha)", hi: "राजस्थान: नागौर, जोधपुर और बीकानेर (नोखा)" },
+    look: {
+      en: ["White or grey; tall, alert and agile", "Long, narrow, horse-like face", "Large hanging ears; medium horns curving up and in"],
+      hi: ["सफ़ेद या धूसर; ऊँची, चौकस और फुर्तीली", "लंबा, पतला, घोड़े जैसा चेहरा", "बड़े लटकते कान; मध्यम सींग ऊपर और अंदर मुड़े"],
+    },
+    notes: {
+      en: ["One of India's most famous fast-trotting draught breeds", "Used to pull light carts quickly across Rajasthan"],
+      hi: ["भारत की सबसे प्रसिद्ध तेज़ दौड़ने वाली भार-वाहक नस्लों में से एक", "राजस्थान में हल्की गाड़ियाँ तेज़ी से खींचने में उपयोग"],
+    },
+    milk: { avg: 603, min: 479, max: 905, fat: 5.8 },
+    source: `${DK}nagori`,
+    photo: commons("Nagori 01.JPG", "Pavanaja", BY_SA_3),
+  },
+  vechur: {
+    purpose: "milk",
+    aka: { en: [], hi: [] },
+    home: { en: "Kerala: Kottayam, Alappuzha, Pathanamthitta and Kasaragod", hi: "केरल: कोट्टयम, अलप्पुझा, पत्तनमतिट्टा और कासरगोड" },
+    look: {
+      en: ["Dwarf: about 87 cm tall and 124 cm long, considered the smallest cattle breed in the world", "Light red, black, or fawn and white", "Small, thin horns curving forward and down"],
+      hi: ["बौनी: लगभग 87 सेमी ऊँची और 124 सेमी लंबी, दुनिया की सबसे छोटी गाय नस्ल मानी जाती है", "हल्की लाल, काली, या भूरी-सफ़ेद", "छोटे, पतले सींग आगे और नीचे मुड़े"],
+    },
+    notes: {
+      en: ["Suited to hot, humid weather", "Gives more milk than any other dwarf cattle; kept for milk and manure"],
+      hi: ["गर्म, नम मौसम के अनुकूल", "किसी भी दूसरी बौनी नस्ल से अधिक दूध; दूध और गोबर के लिए पाली जाती है"],
+    },
+    milk: { avg: 561, fatMin: 4.7, fatMax: 5.8 },
+    source: `${DK}vechur`,
+    photo: commons("Vechur 01.JPG", "Pavanaja", BY_SA_3),
+  },
+  punganur: {
+    purpose: "dual",
+    aka: { en: [], hi: [] },
+    home: { en: "Chittoor district, Andhra Pradesh (Punganur, Vayalpad, Madanapalle, Palamaner)", hi: "चित्तूर ज़िला, आंध्र प्रदेश (पुंगनूर, वायलपाड़, मदनपल्ले, पलमनेर)" },
+    look: {
+      en: ["Dwarf, short animal with a broad forehead", "White, grey, brown or red; sometimes white with coloured patches", "Short, crescent-shaped horns"],
+      hi: ["बौनी, छोटे क़द की, चौड़ा माथा", "सफ़ेद, धूसर, भूरी या लाल; कभी-कभी सफ़ेद पर रंगीन धब्बे", "छोटे, अर्धचंद्र जैसे सींग"],
+    },
+    notes: {
+      en: ["Drought hardy; does well on dry fodder", "Bullocks work light soils, pull carts and run in races", "Mainly kept at the Livestock Research Station, Palamaner"],
+      hi: ["सूखा सहने वाली; सूखे चारे पर भी अच्छी रहती है", "बैल हल्की मिट्टी में खेती, गाड़ी खींचने और दौड़ में काम आते हैं", "मुख्यतः पशुधन अनुसंधान केंद्र, पलमनेर में पाली जाती है"],
+    },
+    milk: { avg: 546, min: 194, max: 1100, fat: 5 },
+    source: `${DK}punganur`,
+    photo: commons("Punganur cattle-3-praba pet-salem-India.jpg", "Yercaud-elango", BY_SA_4),
+  },
+  pandharpuri: {
+    purpose: "milk",
+    aka: { en: [], hi: [] },
+    home: { en: "South Maharashtra: Solapur, Sangli and Kolhapur", hi: "दक्षिण महाराष्ट्र: सोलापुर, सांगली और कोल्हापुर" },
+    look: {
+      en: ["Black, from light to deep black; a few have white marks on the forehead, legs and tail", "Very long horns reaching past the shoulder blade, sometimes to the pin bones", "Long, straight, prominent nose bone"],
+      hi: ["काली, हल्की से गहरी काली; कुछ के माथे, पैरों और पूँछ पर सफ़ेद निशान", "बहुत लंबे सींग जो कंधे से आगे, कभी-कभी कूल्हे की हड्डी तक जाते हैं", "लंबी, सीधी, उभरी हुई नाक की हड्डी"],
+    },
+    notes: {
+      en: ["Can let down milk several times, so farmers milk her at each customer's door", "Named after Pandharpur in Solapur district"],
+      hi: ["कई बार दूध उतार सकती है, इसलिए किसान ग्राहक के दरवाज़े पर ही दुहते हैं", "नाम सोलापुर ज़िले के पंढरपुर से"],
+    },
+    milk: { avg: 1790, fat: 8 },
+    source: `${DK}pandharpuri`,
+  },
+  banni: {
+    purpose: "milk",
+    aka: { en: ["Kutchi", "Kundi"], hi: ["कच्छी", "कुंडी"] },
+    home: { en: "Banni grassland, Kutch, Gujarat", hi: "बन्नी घास का मैदान, कच्छ, गुजरात" },
+    look: {
+      en: ["Mostly black; some are copper coloured", "Horns tightly coiled upwards, in one or two rings", "No dewlap; large, well-shaped udder with four even quarters"],
+      hi: ["ज़्यादातर काली; कुछ ताँबे रंग की", "सींग ऊपर की ओर कसकर एक या दो छल्लों में मुड़े", "गलकंबल नहीं; बड़ा, सुडौल थन, चारों हिस्से बराबर"],
+    },
+    notes: {
+      en: ["Grazes on the Banni grassland at night to avoid the day's heat", "Survives water shortage and walks long distances in drought", "Kept by Maldhari herders"],
+      hi: ["दिन की गर्मी से बचने के लिए रात में बन्नी घास के मैदान में चरती है", "पानी की कमी सह लेती है और सूखे में लंबी दूरी चल लेती है", "मालधारी पशुपालक पालते हैं"],
+    },
+    milk: { avg: 2857, min: 1095, max: 6054, fat: 6.65 },
+    source: `${DK}banni`,
+  },
+  marathwadi: {
+    purpose: "dual",
+    aka: { en: ["Ellichpuri", "Dudhana Thadi"], hi: ["एलिचपुरी", "दुधना थडी"] },
+    home: { en: "Marathwada, Maharashtra: Parbhani, Nanded, Beed, Jalna and Latur", hi: "मराठवाड़ा, महाराष्ट्र: परभणी, नांदेड़, बीड, जालना और लातूर" },
+    look: {
+      en: ["Greyish black to jet black; sometimes white marks on the forehead and lower legs", "Medium horns (about 43 cm) lying along the neck up to the shoulder, never beyond: this tells it apart from Pandharpuri"],
+      hi: ["धूसर-काली से गहरी काली; कभी-कभी माथे और निचले पैरों पर सफ़ेद निशान", "मध्यम सींग (लगभग 43 सेमी) गर्दन के साथ कंधे तक, उससे आगे नहीं — इससे पंढरपुरी से अलग पहचान होती है"],
+    },
+    notes: {
+      en: ["Kept for milk as well as draught and transport", "Usually fed sorghum, paddy straw, sugarcane tops and grass"],
+      hi: ["दूध के साथ-साथ काम और ढुलाई के लिए भी", "आमतौर पर ज्वार, धान का पुआल, गन्ने के अगौले और घास खिलाई जाती है"],
+    },
+    milk: { avg: 1118, fat: 8.8, fatMin: 6.25, fatMax: 10.5 },
+    source: `${DK}marathwadi`,
+  },
+  chilika: {
+    purpose: "dual",
+    aka: { en: ["Deshi"], hi: ["देसी"] },
+    home: { en: "Around Chilika lake, Odisha: Cuttack, Ganjam, Puri and Khurda", hi: "चिल्का झील के आसपास, ओडिशा: कटक, गंजाम, पुरी और खुर्दा" },
+    look: {
+      en: ["Brownish black or black", "Medium, compact body with strong legs and a small udder", "Black horns, curving up and inward"],
+      hi: ["भूरी-काली या काली", "मध्यम, गठीला शरीर, मज़बूत पैर और छोटा थन", "काले सींग, ऊपर और अंदर मुड़े"],
+    },
+    notes: {
+      en: ["Feeds on underwater weeds and plants in the salty lake water", "Used for milk, manure and draught"],
+      hi: ["झील के खारे पानी में डूबे खरपतवार और पौधे खाती है", "दूध, गोबर और काम, तीनों के लिए"],
+    },
+    milk: { avg: 500, min: 440, max: 514, fat: 8.7, fatMin: 8.5, fatMax: 8.8 },
+    source: `${DK}chilika`,
+  },
 };
 
-export const BREED_GUIDE: BreedGuide[] = BREEDS.map((b) => ({ ...b, ...GUIDE[b.slug] }));
+/** Popular breeds in the guide that the photo check cannot recognise (yet). */
+const MORE_BREEDS: BreedInfo[] = [
+  { slug: "tharparkar", type: "cow", en: "Tharparkar", hi: "थारपारकर" },
+  { slug: "hariana", type: "cow", en: "Hariana", hi: "हरियाणा" },
+  { slug: "deoni", type: "cow", en: "Deoni", hi: "देवनी" },
+  { slug: "kangayam", type: "cow", en: "Kangayam", hi: "कांगेयम" },
+  { slug: "khillar", type: "cow", en: "Khillar", hi: "खिल्लार" },
+  { slug: "nagori", type: "cow", en: "Nagori", hi: "नागौरी" },
+  { slug: "vechur", type: "cow", en: "Vechur", hi: "वेचुर" },
+  { slug: "punganur", type: "cow", en: "Punganur", hi: "पुंगनूर" },
+  { slug: "pandharpuri", type: "buffalo", en: "Pandharpuri", hi: "पंढरपुरी" },
+  { slug: "banni", type: "buffalo", en: "Banni", hi: "बन्नी" },
+  { slug: "marathwadi", type: "buffalo", en: "Marathwadi", hi: "मराठवाड़ी" },
+  { slug: "chilika", type: "buffalo", en: "Chilika", hi: "चिल्का" },
+];
+
+export const BREED_GUIDE: BreedGuide[] = [
+  ...BREEDS.map((b) => ({ ...b, ...GUIDE[b.slug], recognised: true })),
+  ...MORE_BREEDS.map((b) => ({ ...b, ...GUIDE[b.slug], recognised: false })),
+];
 
 export const guideFor = (slug: string): BreedGuide | undefined => BREED_GUIDE.find((b) => b.slug === slug);
 

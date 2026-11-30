@@ -1,6 +1,11 @@
 # Breed guide sources
 
-The breed guide (`/[lang]/breeds`) covers the 16 breeds the breed model knows.
+The breed guide (`/[lang]/breeds`) covers 28 breeds:
+- the 16 breeds the breed model knows, marked "Recognised from photos";
+- 12 other popular Indian breeds that the model can't recognise yet.
+
+India has more than 50 registered cattle breeds and about 20 buffalo breeds
+([ICAR–NBAGR breed register](https://nbagr.icar.gov.in/en/breed-registered_dec24)).
 All facts and numbers are in `web/src/lib/breed-guide.ts` and come from the
 sources below. Nothing is estimated or made up. If a source gives no number
 (for example, no fat % for Sahiwal or Kankrej), the guide shows none.
@@ -30,6 +35,18 @@ Resources (NBAGR), Karnal.
 | Bhadawari | https://www.dairyknowledge.in/article/bhadawari |
 | Toda | https://www.dairyknowledge.in/article/toda |
 | Nagpuri | https://www.dairyknowledge.in/article/nagpuri |
+| Tharparkar | https://www.dairyknowledge.in/article/tharparkar |
+| Hariana | https://www.dairyknowledge.in/article/hariana |
+| Deoni | https://www.dairyknowledge.in/article/deoni |
+| Kangayam | https://www.dairyknowledge.in/article/kangayam |
+| Khillar | https://www.dairyknowledge.in/article/khillar |
+| Nagori | https://www.dairyknowledge.in/article/nagori |
+| Vechur | https://www.dairyknowledge.in/article/vechur |
+| Punganur | https://www.dairyknowledge.in/article/punganur |
+| Pandharpuri | https://www.dairyknowledge.in/article/pandharpuri |
+| Banni | https://www.dairyknowledge.in/article/banni |
+| Marathwadi | https://www.dairyknowledge.in/article/marathwadi |
+| Chilika | https://www.dairyknowledge.in/article/chilika |
 
 What the guide takes from each article:
 
@@ -54,8 +71,10 @@ Purpose labels:
   and also "selected cows ... around 4,900 kg". Because the maximum and the
   selected-cow figure disagree, the guide shows only the average and keeps
   4,900 kg as a note.
-- **Malnad Gidda (about 220 kg) and Toda (about 500 kg):** the articles give
-  approximate figures, so the guide shows "about".
+- **Malnad Gidda (about 220 kg), Toda (about 500 kg) and Hariana (around 997 kg):**
+  the articles give approximate figures, so the guide shows "about".
+- **Vechur:** the article gives only a fat range (4.7–5.8%), so the guide shows the range.
+- **Banni:** the article gives 2,857.2 kg; the guide rounds it to 2,857 kg.
 - **The v1 site's breed data had serious errors.** For example, Ongole was
   described as "World's highest milk producer, 4,000–12,000 kg", and Hallikar
   as a high-yield dairy breed. None of the v1 numbers were reused.
@@ -77,10 +96,19 @@ credit with links to the file page and the licence.
 | Kankrej | [20160622094235 IMG 0108.jpg](https://commons.wikimedia.org/wiki/File:20160622094235_IMG_0108.jpg) | Karan Desai | CC BY-SA 4.0 |
 | Malnad Gidda | [Malenadu Gidda 01.JPG](https://commons.wikimedia.org/wiki/File:Malenadu_Gidda_01.JPG) | Pavanaja | CC BY-SA 3.0 |
 | Murrah | [Murrah buffalo - 01.jpg](https://commons.wikimedia.org/wiki/File:Murrah_buffalo_-_01.jpg) | Oleg Yunakov | CC BY-SA 4.0 |
+| Tharparkar | [Tharparkar 02.JPG](https://commons.wikimedia.org/wiki/File:Tharparkar_02.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Hariana | [Hariana 02.JPG](https://commons.wikimedia.org/wiki/File:Hariana_02.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Deoni | [Deoni 02.JPG](https://commons.wikimedia.org/wiki/File:Deoni_02.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Kangayam | [Kangayam 01.JPG](https://commons.wikimedia.org/wiki/File:Kangayam_01.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Khillar | [Khilari 01.JPG](https://commons.wikimedia.org/wiki/File:Khilari_01.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Nagori | [Nagori 01.JPG](https://commons.wikimedia.org/wiki/File:Nagori_01.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Vechur | [Vechur 01.JPG](https://commons.wikimedia.org/wiki/File:Vechur_01.JPG) | Pavanaja | CC BY-SA 3.0 |
+| Punganur | [Punganur cattle-3-praba pet-salem-India.jpg](https://commons.wikimedia.org/wiki/File:Punganur_cattle-3-praba_pet-salem-India.jpg) | Yercaud-elango | CC BY-SA 4.0 |
 | Jafarabadi | [Jafarabadi buffalo in village.jpg](https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg) | संतोष गोरे | CC BY-SA 4.0 |
 
-Nili-Ravi, Surti, Mehsana, Bhadawari, Toda and Nagpuri have no free-licence
-photo on Commons that clearly shows the breed. Their pages show a plain
+Nili-Ravi, Surti, Mehsana, Bhadawari, Toda, Nagpuri, Pandharpuri, Banni,
+Marathwadi and Chilika (all buffalo breeds) have no free-licence photo on
+Commons that clearly shows the breed. Their pages show a plain
 placeholder. The v1 photos (`src/assets/animals/`) have no known source or
 licence, so they are not used.
 

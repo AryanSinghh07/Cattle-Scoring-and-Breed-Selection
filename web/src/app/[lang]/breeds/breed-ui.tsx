@@ -16,8 +16,12 @@ export function milkText(m: Milk, t: T, lang: string) {
 export const rangeText = (m: Milk, t: T, lang: string) =>
   m.min != null && m.max != null ? t.range.replace("{min}", fmt(m.min, lang)).replace("{max}", fmt(m.max, lang)) : null;
 
-export const fatText = (m: Milk, t: T) =>
-  m.fat == null ? null : `${m.fat}%${m.fatMin != null && m.fatMax != null ? ` (${t.fatRange.replace("{min}", String(m.fatMin)).replace("{max}", String(m.fatMax))})` : ""}`;
+/** "4.6% (3.9–5.1%)", "4.6%", or just the range when the source gives no average. */
+export function fatText(m: Milk, t: T) {
+  const range = m.fatMin != null && m.fatMax != null ? t.fatRange.replace("{min}", String(m.fatMin)).replace("{max}", String(m.fatMax)) : null;
+  if (m.fat == null) return range;
+  return range ? `${m.fat}% (${range})` : `${m.fat}%`;
+}
 
 const PURPOSE_STYLE: Record<Purpose, string> = {
   milk: "bg-forest-soft text-forest-dark",
@@ -36,11 +40,11 @@ export function BreedPhoto({ breed, lang, t, sizes, priority = false, className 
 }) {
   const name = lang === "hi" ? breed.hi : breed.en;
   return (
-    <div className={`relative aspect-[3/2] overflow-hidden bg-[#ddd3bf] ${className}`}>
+    <div className={`relative aspect-3/2 overflow-hidden bg-[#ddd3bf] ${className}`}>
       {breed.photo ? (
         <Image src={photoSrc(breed.slug)} alt={name} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-soil-soft to-[#e9dfcc] p-4 text-center text-soil">
+        <div className="flex h-full flex-col items-center justify-center gap-2 bg-linear-to-br from-soil-soft to-[#e9dfcc] p-4 text-center text-soil">
           <CowIcon size={44} />
           <span className="text-[13px] font-semibold">{t.noPhoto}</span>
         </div>
