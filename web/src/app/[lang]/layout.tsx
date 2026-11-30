@@ -6,8 +6,8 @@ import "../globals.css";
 import { AccountButton } from "@/components/account-button";
 import { BottomNav } from "@/components/bottom-nav";
 import { DesktopNav } from "@/components/desktop-nav";
-import { LeafIcon } from "@/components/icons";
 import { LanguageSwitch } from "@/components/language-switch";
+import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { getDictionary, hasLocale, locales } from "@/i18n";
 import { SessionProvider } from "@/lib/session";
@@ -53,9 +53,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
           <header className="sticky top-0 z-20 print:hidden border-b border-transparent bg-ground/90 backdrop-blur md:border-line">
             <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-8">
               <Link href={`/${lang}`} className="flex items-center gap-2.5 text-ink no-underline">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest text-ground">
-                  <LeafIcon />
-                </span>
+                <Logo size={44} className="h-11 w-11" />
                 <span className="text-xl font-extrabold tracking-tight">{t.common.appName}</span>
               </Link>
               <DesktopNav lang={lang} labels={t.nav} />

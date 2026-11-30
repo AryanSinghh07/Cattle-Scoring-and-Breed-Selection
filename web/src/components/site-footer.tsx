@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dictionary } from "@/i18n";
-import { LeafIcon } from "./icons";
+import { Logo } from "./logo";
 
 /** Footer on tablets and PCs. */
 export function SiteFooter({ lang, t }: { lang: string; t: Dictionary }) {
@@ -11,8 +11,8 @@ export function SiteFooter({ lang, t }: { lang: string; t: Dictionary }) {
       <div className="mx-auto grid max-w-6xl grid-cols-[2fr_1fr_1fr] gap-10 px-8 py-12">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ground text-forest-dark">
-              <LeafIcon />
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ground p-1">
+              <Logo size={36} />
             </span>
             <span className="text-xl font-extrabold">{t.common.appName}</span>
           </div>
