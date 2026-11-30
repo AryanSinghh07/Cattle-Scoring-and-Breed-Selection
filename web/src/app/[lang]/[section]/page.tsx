@@ -11,7 +11,6 @@ import { getDictionary, hasLocale, locales } from "@/i18n";
  */
 const SECTIONS = {
   help: { en: "Help & support", hi: "मदद और सहायता", issue: 35 },
-  health: { en: "Health help", hi: "स्वास्थ्य सहायता", issue: 37 },
   guide: { en: "Photo guide", hi: "फ़ोटो गाइड", issue: 37 },
 } as const;
 
