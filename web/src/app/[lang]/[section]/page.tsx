@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Narrow } from "@/components/narrow";
 import { getDictionary, hasLocale, locales } from "@/i18n";
@@ -10,7 +11,6 @@ import { getDictionary, hasLocale, locales } from "@/i18n";
  */
 const SECTIONS = {
   help: { en: "Help & support", hi: "मदद और सहायता", issue: 35 },
-  breeds: { en: "Breed guide", hi: "नस्ल गाइड", issue: 37 },
   health: { en: "Health help", hi: "स्वास्थ्य सहायता", issue: 37 },
   guide: { en: "Photo guide", hi: "फ़ोटो गाइड", issue: 37 },
 } as const;
@@ -21,7 +21,16 @@ export function generateStaticParams() {
   return locales.flatMap((lang) => Object.keys(SECTIONS).map((section) => ({ lang, section })));
 }
 
-export default async function ComingSoon({ params }: PageProps<"/[lang]/[section]">) {
+// The section comes from the URL, so it is read inside <Suspense> (same pattern as /feed).
+export default function ComingSoonPage({ params }: PageProps<"/[lang]/[section]">) {
+  return (
+    <Suspense fallback={<p className="text-muted">…</p>}>
+      <ComingSoon params={params} />
+    </Suspense>
+  );
+}
+
+async function ComingSoon({ params }: Pick<PageProps<"/[lang]/[section]">, "params">) {
   const { lang, section } = await params;
   if (!hasLocale(lang) || !(section in SECTIONS)) notFound();
   const t = await getDictionary(lang);
