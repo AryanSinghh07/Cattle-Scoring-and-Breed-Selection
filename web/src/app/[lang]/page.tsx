@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -10,25 +9,14 @@ import {
   CowIcon,
   GaugeIcon,
   HeartIcon,
+  HelpIcon,
   LeafIcon,
   MarkerIcon,
   PhotoIcon,
   PointsIcon,
 } from "@/components/icons";
 import { getDictionary, hasLocale } from "@/i18n";
-import cowPhoto from "../../../public/images/red-sindhi.jpg";
-
-// Real output of the v2 detector on this photo (percent of width/height; orange = "please check").
-const POINTS = [
-  { x: 9.2, y: 23.2, check: false },
-  { x: 52.8, y: 17.2, check: false },
-  { x: 52.8, y: 61.5, check: false },
-  { x: 88.5, y: 85.2, check: false },
-  { x: 33.6, y: 77.2, check: true },
-  { x: 33.6, y: 92.8, check: false },
-  { x: 36.9, y: 31.6, check: true },
-  { x: 52.8, y: 53.0, check: true },
-];
+import { ExamplePhoto } from "@/components/example-photo";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -44,13 +32,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     { title: t.f1Title, text: t.f1Text, Icon: GaugeIcon, tint: "bg-forest-soft text-forest", soon: false, href: `/${lang}/analyze` },
     { title: t.f2Title, text: t.f2Text, Icon: CowIcon, tint: "bg-soil-soft text-soil", soon: false, href: `/${lang}/analyze` },
     { title: t.f3Title, text: t.f3Text, Icon: LeafIcon, tint: "bg-[#e3ecd9] text-[#3f6b2a]", soon: false, href: `/${lang}/feed` },
-    { title: t.f4Title, text: t.f4Text, Icon: BellIcon, tint: "bg-[#e3ecf5] text-[#1e4e79]", soon: true, href: null },
+    { title: t.f4Title, text: t.f4Text, Icon: BellIcon, tint: "bg-[#e3ecf5] text-[#1e4e79]", soon: false, href: `/${lang}/reminders` },
   ];
   const guides = [
     { href: `/${lang}/breeds`, label: t.breedGuide, Icon: BookIcon },
     { href: `/${lang}/health`, label: t.healthHelp, Icon: HeartIcon },
     { href: `/${lang}/guide`, label: t.photoGuide, Icon: PhotoIcon },
     { href: `/${lang}/marker`, label: t.printMarker, Icon: MarkerIcon },
+    { href: `/${lang}/faq`, label: t.faq, Icon: HelpIcon },
+    { href: `/${lang}/about`, label: t.about, Icon: LeafIcon },
   ];
 
   return (
@@ -91,18 +81,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
         <div className="relative order-1 md:order-2">
           <div aria-hidden="true" className="absolute -inset-3 -z-10 rounded-[32px] bg-gradient-to-br from-forest-soft to-soil-soft md:-inset-5" />
-          <div className="relative overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(30,42,30,0.18)]">
-            <Image src={cowPhoto} alt={t.exampleAlt} priority placeholder="blur" className="block h-auto w-full" sizes="(min-width: 768px) 50vw, 100vw" />
-            <div aria-hidden="true" className="absolute left-[36.9%] top-[31.6%] h-[21.4%] w-[15.9%] rounded border-2 border-dashed border-check-dot" />
-            {POINTS.map((p, i) => (
-              <span
-                key={i}
-                aria-hidden="true"
-                className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow md:h-4 md:w-4 ${p.check ? "bg-check-dot" : "bg-ok"}`}
-                style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              />
-            ))}
-          </div>
+          <ExamplePhoto alt={t.exampleAlt} priority sizes="(min-width: 768px) 50vw, 100vw" className="rounded-3xl shadow-[0_20px_50px_rgba(30,42,30,0.18)]" />
           <div className="absolute -bottom-6 left-3 hidden w-60 flex-col gap-2 rounded-2xl bg-surface p-4 shadow-[0_12px_30px_rgba(30,42,30,0.18)] sm:flex md:-left-8">
             <span className="text-[12px] font-bold uppercase tracking-wide text-muted">{t.exampleLabel}</span>
             <div className="flex items-baseline justify-between">
@@ -168,7 +147,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* Guides */}
       <section aria-labelledby="guides" className="flex flex-col gap-4">
         <h2 id="guides" className="text-xl font-extrabold md:text-2xl">{t.guidesTitle}</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           {guides.map(({ href, label, Icon }) => (
             <Link
               key={href}
