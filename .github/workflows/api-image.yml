@@ -2,7 +2,7 @@
 # Container Registry: ghcr.io/<owner>/cattle-analysis-api
 #   - on main: tags "latest" and the short commit
 #   - on pull requests (same repository): tag "pr-<number>", to test before merging
-# The hosting service (Azure Container Apps) pulls the public image; see api/README.md.
+# The hosting service (Modal, api/modal_app.py) pulls the public image; see api/README.md.
 name: API image
 
 on:
