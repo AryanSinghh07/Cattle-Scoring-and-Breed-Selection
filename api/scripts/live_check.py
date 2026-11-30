@@ -11,10 +11,13 @@ Needs in api/.env (git-ignored) or the environment:
 
 Run from the api folder:
     python scripts/live_check.py [path/to/side_photo.jpg]
+    python scripts/live_check.py [photo] --url https://<deployed-api>   # check a deployed API instead
 """
 
 from __future__ import annotations
 
+import argparse
+import contextlib
 import io
 import json
 import os
@@ -57,7 +60,11 @@ def main() -> int:
     auth = {"Authorization": f"Bearer {token}"}
     rest = {"apikey": key, "Authorization": f"Bearer {token}"}
 
-    photo_path = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    parser = argparse.ArgumentParser(description="Live check of saving against the real Supabase project.")
+    parser.add_argument("photo", nargs="?", help="side photo of a cow or buffalo")
+    parser.add_argument("--url", help="check this deployed API instead of running it in-process")
+    args = parser.parse_args()
+    photo_path = Path(args.photo) if args.photo else None
     if photo_path is None:
         from PIL import Image
         buf = io.BytesIO()
@@ -69,9 +76,12 @@ def main() -> int:
     settings = Settings()  # reads api/.env (models, Supabase)
     created = {"animal": None, "analysis": None, "photo": None}
     try:
-        with TestClient(create_app(settings)) as api:
+        client = (httpx.Client(base_url=args.url.rstrip("/"), timeout=300) if args.url
+                  else TestClient(create_app(settings)))
+        with contextlib.ExitStack() as stack:
+            api = stack.enter_context(client)
             health = api.get("/health").json()
-            print(f"  ..   models: {health['status']}")
+            print(f"  ..   API: {args.url or 'in-process'}, models: {health['status']}")
 
             r = api.post("/animals", headers=auth, json={"species": "cow", "name": "Live check", "tag_id": "LIVE-CHECK"})
             step(r.status_code == 201, f"create animal ({r.status_code})")
