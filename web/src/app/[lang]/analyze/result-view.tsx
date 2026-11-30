@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Dictionary } from "@/i18n";
 import type { Bcs, Breed, Measurements } from "@/lib/api";
+import { ArrowRightIcon } from "@/components/icons";
 import { breedName } from "@/lib/breeds";
 import { SaveCard, type SaveDraft } from "./save-card";
 
@@ -114,6 +115,16 @@ export function ResultView({ lang, t, ta, bcs, breed, measurements, warnings, dr
                 );
               })}
             </div>
+            {(() => {
+              const slug = pickedBreed && pickedBreed !== "unknown" ? pickedBreed : !pickedBreed && !breed.unsure ? breed.breed : null;
+              const name = breedName(slug, lang);
+              return slug && name ? (
+                <Link href={`/${lang}/breeds/${slug}`} className="flex min-h-11 items-center gap-1.5 self-start text-[15px] font-bold text-forest">
+                  {t.aboutBreed.replace("{name}", name)}
+                  <ArrowRightIcon size={18} />
+                </Link>
+              ) : null;
+            })()}
           </>
         )}
       </section>
