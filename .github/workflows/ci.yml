@@ -60,6 +60,9 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
+      - name: Database rules (migrations + security self-check in PGlite)
+        run: npm run test:db
+
       - name: Reminder schedule checks
         run: npm run test:schedules
 
