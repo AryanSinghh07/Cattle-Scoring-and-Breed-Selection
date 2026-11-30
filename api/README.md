@@ -260,7 +260,7 @@ breed model out.
 | What | Where | Status |
 |---|---|---|
 | Breed model (public model repo) | https://huggingface.co/thearyansingh/cattle-breed-classifier | ✅ published |
-| API | **Azure Container Apps** (Central India), app `cattle-analysis-api`, image on ghcr.io; see [below](#hosting-on-azure-container-apps-free) | Locally with `uvicorn` for development |
+| API | **Modal**, app `cattle-analysis-api`, image on ghcr.io; see [below](#hosting-on-modal-free-credit) | Locally with `uvicorn` for development |
 
 The names describe the service, not the brand, so they stay valid if the
 website is renamed.
@@ -285,59 +285,53 @@ Pin a version with `GOPALAN_BREED_MODEL_REVISION`.
 Tip: if an upload hangs with no progress on Windows, set `HF_HUB_DISABLE_XET=1`
 to use the classic upload method (it shows a progress bar).
 
-### Hosting on Azure Container Apps (free)
+### Hosting on Modal (free credit)
 
-The API runs on **Azure Container Apps** under an **Azure for Students**
-subscription: no credit card, $100 credit for 12 months, plus Container Apps'
-monthly free allowance (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million
-requests). It scales to zero when idle, so normal use stays within the free
-allowance. Google Cloud Run was dropped because enabling billing asked for a
-large up-front amount; Hugging Face Docker and Gradio Spaces now need PRO.
+The public API runs on **[Modal](https://modal.com)**, which signs in with
+GitHub. Its Starter plan includes a monthly compute credit (about $30), and the
+app scales to zero when idle, so normal use stays inside it. Other routes were
+tried and dropped: Google Cloud Run (enabling billing asked for a large up-front
+amount), Hugging Face Docker/Gradio Spaces (need PRO), Azure for Students
+(Microsoft blocked the sign-up).
+
+**Live address:** https://aryansinghh07--cattle-analysis-api-api.us-east.modal.run
+(`/health`, `/docs`). Set `NEXT_PUBLIC_API_URL` in the website to it.
 
 **The image** is built by GitHub Actions
 ([`.github/workflows/api-image.yml`](../.github/workflows/api-image.yml)) and
-published to GitHub Container Registry as
-`ghcr.io/aryansinghh07/cattle-analysis-api`: tags `latest` and the short commit
-on `main`, and `pr-<number>` for pull requests. The package must be **public**
-(GitHub → your profile → Packages → `cattle-analysis-api` → Package settings →
-Change visibility) so Azure can pull it without a password.
+published, public, to `ghcr.io/aryansinghh07/cattle-analysis-api`: tags
+`latest` and the short commit on `main`, and `pr-<number>` for pull requests.
+Modal pulls that image; [`modal_app.py`](modal_app.py) only adds settings.
 
-**One-time setup**
+**One-time setup:** `pip install modal`, then `modal token new` (opens the
+browser to approve).
 
-1. Activate [Azure for Students](https://azure.microsoft.com/free/students)
-   with your college e-mail.
-2. Install the Azure CLI: `winget install Microsoft.AzureCLI`, open a new
-   terminal and run `az login` (it opens the browser).
-
-**Deploy or update** (from the repository root, in Git Bash):
+**Deploy or update** (from the repository root):
 
 ```bash
-bash api/scripts/deploy_azure.sh                  # the "latest" image
-IMAGE_TAG=pr-55 bash api/scripts/deploy_azure.sh  # test a pull request's image
+modal deploy api/modal_app.py                       # the "latest" image
+API_IMAGE_TAG=pr-55 modal deploy api/modal_app.py   # test a pull request's image
 ```
-
-The script creates the resource group `cattle-api-rg`, the environment
-`cattle-api-env` (Central India, no paid log workspace) and the app
-`cattle-analysis-api`, or updates the image if the app exists:
 
 | Setting | Value | Why |
 |---|---|---|
-| Region | `centralindia` (Pune) | close to farmers in India |
-| CPU / memory | 1 vCPU / 2 GiB | an analysis peaks at about 0.9 GB |
-| Replicas | 0 to 2, at most 2 requests at a time each | free while idle; caps the cost |
-| Sticky sessions | on | `/recompute` uses the photo cached by `/analyze` on the same replica |
-| Ingress | external, HTTPS, port 7860 | the website calls it from the browser |
+| CPU / memory | 4 CPUs / 2 GiB | an analysis peaks at about 0.9 GB; it took about 12 s on 1 CPU, 7.5 s on 2 and 5.5 s on 4 |
+| Containers | 0 to 1, 2 requests at a time | free while idle; one container keeps `/recompute`'s photo cache together |
+| Warm after last request | 2 minutes | idle-but-warm time also uses credit |
+| Timeout | 120 s | |
 
-Environment variables (all public, no secrets): `GOPALAN_SUPABASE_URL` and
+Settings sent (all public, no secrets): `GOPALAN_SUPABASE_URL` and
 `GOPALAN_SUPABASE_PUBLISHABLE_KEY` (read from `api/.env` if not set) and
-`GOPALAN_ALLOWED_ORIGINS` (override with `ALLOWED_ORIGINS='["https://…"]'`). The
-script refuses to send a Supabase secret key. Other options: `AZURE_LOCATION`,
-`AZURE_GROUP`, `AZURE_ENVIRONMENT`, `AZURE_APP`, `IMAGE`.
+`GOPALAN_ALLOWED_ORIGINS` (override with `ALLOWED_ORIGINS='["https://…"]'`).
+`modal_app.py` refuses a Supabase secret key.
 
-After deploying, set `NEXT_PUBLIC_API_URL` in the website to the printed
-`https://…azurecontainerapps.io` address. The first request after an idle
-period starts a replica and pulls the image, which can take a minute or two
-(cold start). Live logs: `az containerapp logs show -n cattle-analysis-api -g cattle-api-rg --follow`.
+Modal chooses the server location (currently US East); picking a region needs a
+paid plan. The first request after an idle period starts a container, which
+takes about 15–30 seconds (cold start).
+
+Check a deployment end to end (signs in as the test user, saves, reviews and
+cleans up): `python scripts/live_check.py photo.jpg --url <live address>` from
+the `api` folder.
 
 ### Hugging Face Spaces (needs PRO)
 
@@ -355,7 +349,7 @@ python scripts/deploy_space.py --space thearyansingh/cattle-analysis-api \
 ```
 
 The API needs about 2 GB of memory (PyTorch + Mask R-CNN), so hosting tiers
-with 512 MB are too small. Azure Container Apps (above) is the current host.
+with 512 MB are too small. Modal (above) is the current host.
 
 ## Tests
 
