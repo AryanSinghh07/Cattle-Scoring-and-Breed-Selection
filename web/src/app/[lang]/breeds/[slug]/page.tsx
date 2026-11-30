@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeftIcon, CameraIcon, CheckIcon, LeafIcon } from "@/components/icons";
 import { getDictionary, hasLocale, locales } from "@/i18n";
 import { BREED_GUIDE, guideFor } from "@/lib/breed-guide";
@@ -17,7 +18,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/breeds/[sl
   return { title: lang === "hi" ? b.hi : b.en, description: b.home[lang] };
 }
 
-export default async function BreedPage({ params }: PageProps<"/[lang]/breeds/[slug]">) {
+// The breed comes from the URL, so it is read inside <Suspense> (same pattern as /feed).
+export default function BreedPage({ params }: PageProps<"/[lang]/breeds/[slug]">) {
+  return (
+    <Suspense fallback={<p className="text-muted">…</p>}>
+      <Breed params={params} />
+    </Suspense>
+  );
+}
+
+async function Breed({ params }: Pick<PageProps<"/[lang]/breeds/[slug]">, "params">) {
   const { lang, slug } = await params;
   const b = guideFor(slug);
   if (!hasLocale(lang) || !b) notFound();
