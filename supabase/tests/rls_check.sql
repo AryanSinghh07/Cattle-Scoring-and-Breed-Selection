@@ -181,6 +181,79 @@ begin
   if (select count(*) from public.reviews) <> 1 then raise exception 'FAIL: owner cannot see the review of their analysis'; end if;
 end $$;
 
+-- ---- Tickets (#35): owners see their own, admins see all ---------------------
+reset role;
+insert into auth.users (id, email, aud, role, raw_user_meta_data)
+values ('00000000-0000-4000-8000-0000000000d1', 'rls-check-admin@example.invalid', 'authenticated', 'authenticated', '{"full_name": "Admin D"}');
+update public.profiles set role = 'admin' where id = '00000000-0000-4000-8000-0000000000d1';
+set local role authenticated;
+
+-- farmer A raises a ticket about their analysis
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000a1", "role": "authenticated"}', true);
+insert into public.tickets (id, category, subject, analysis_id)
+values ('00000000-0000-4000-8000-00000000ac01', 'wrong_score', 'RLS check ticket', '00000000-0000-4000-8000-00000000ab01');
+insert into public.ticket_messages (ticket_id, body, from_staff)
+values ('00000000-0000-4000-8000-00000000ac01', 'Please check (pretending to be staff)', true);
+
+do $$
+begin
+  if (select count(*) from public.tickets where id = '00000000-0000-4000-8000-00000000ac01') <> 1 then
+    raise exception 'FAIL: A cannot see own ticket';
+  end if;
+  if exists (select 1 from public.ticket_messages where from_staff) then
+    raise exception 'FAIL: A could post a message marked as staff';
+  end if;
+  begin
+    update public.tickets set status = 'answered' where id = '00000000-0000-4000-8000-00000000ac01';
+    raise exception 'FAIL: A marked own ticket as answered';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- farmer B sees none of it and can't use A's analysis or post on A's ticket
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000b1", "role": "authenticated"}', true);
+
+do $$
+begin
+  if (select count(*) from public.tickets) <> 0 then raise exception 'FAIL: B can see A''s tickets'; end if;
+  if (select count(*) from public.ticket_messages) <> 0 then raise exception 'FAIL: B can see A''s ticket messages'; end if;
+  begin
+    perform public.create_ticket('wrong_score', 'Not my analysis', 'x', '00000000-0000-4000-8000-00000000ab01');
+    raise exception 'FAIL: B raised a ticket with A''s analysis';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.ticket_messages (ticket_id, body) values ('00000000-0000-4000-8000-00000000ac01', 'hello');
+    raise exception 'FAIL: B posted on A''s ticket';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- reviewer R is staff for reviews, but tickets are for admins only
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000c1", "role": "authenticated"}', true);
+
+do $$
+begin
+  if (select count(*) from public.tickets) <> 0 then raise exception 'FAIL: reviewer can see users'' tickets'; end if;
+end $$;
+
+-- admin D sees A's ticket and replies; the reply is marked as staff and the ticket answered
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000d1", "role": "authenticated"}', true);
+insert into public.ticket_messages (ticket_id, body) values ('00000000-0000-4000-8000-00000000ac01', 'We will look at it');
+
+do $$
+begin
+  if (select count(*) from public.tickets where id = '00000000-0000-4000-8000-00000000ac01') <> 1 then
+    raise exception 'FAIL: admin cannot see users'' tickets';
+  end if;
+  if not exists (select 1 from public.ticket_messages where ticket_id = '00000000-0000-4000-8000-00000000ac01' and from_staff) then
+    raise exception 'FAIL: admin reply was not marked as staff';
+  end if;
+  if (select status from public.tickets where id = '00000000-0000-4000-8000-00000000ac01') <> 'answered' then
+    raise exception 'FAIL: admin reply did not mark the ticket answered';
+  end if;
+end $$;
+
 -- ---- Anonymous visitors see nothing ------------------------------------------
 reset role;
 set local role anon;
@@ -197,6 +270,12 @@ begin
   begin
     perform * from public.review_queue(10);
     raise exception 'FAIL: anonymous visitors can open the review queue';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    perform 1 from public.tickets limit 1;
+    raise exception 'FAIL: anonymous visitors can read tickets';
   exception when insufficient_privilege then null;
   end;
 end $$;

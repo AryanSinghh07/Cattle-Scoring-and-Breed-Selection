@@ -23,7 +23,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export function SavedAnalysis({ lang, id, t, ta }: { lang: string; id: string; t: T; ta: TA }) {
+export function SavedAnalysis({ lang, id, t, ta, reportText }: { lang: string; id: string; t: T; ta: TA; reportText: string }) {
   const session = useRequireSession(lang, `/${lang}/analyses/${id}`);
   const [row, setRow] = useState<AnalysisDetail | null>(null);
   const [animal, setAnimal] = useState<Animal | null>(null);
@@ -110,6 +110,11 @@ export function SavedAnalysis({ lang, id, t, ta }: { lang: string; id: string; t
           </div>
         )}
       </section>
+
+      <Link href={`/${lang}/help/new?category=wrong_score&analysis=${id}`}
+        className="flex min-h-12 items-center justify-center self-start rounded-control border-2 border-line bg-surface px-5 font-bold text-ink no-underline hover:border-forest">
+        {reportText}
+      </Link>
     </div>
   );
 }

@@ -16,5 +16,5 @@ async function Analysis({ params }: { params: PageProps<"/[lang]/analyses/[id]">
   const { lang, id } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
-  return <SavedAnalysis lang={lang} id={id} t={dict.animals} ta={dict.analyze} />;
+  return <SavedAnalysis lang={lang} id={id} t={dict.animals} ta={dict.analyze} reportText={dict.tickets.reportResult} />;
 }
