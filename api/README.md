@@ -245,19 +245,22 @@ rotation is applied.
 Build from the **repository root**:
 
 ```bash
-docker build -f api/Dockerfile -t gopalan-api .
-docker run -p 7860:7860 -v "$PWD/api/models:/app/api/models" gopalan-api
+docker build -f api/Dockerfile -t cattle-api .
+docker run -p 7860:7860 cattle-api
 ```
 
-Port 7860 and user id 1000 match Hugging Face Docker Spaces. The Mask R-CNN
-weights are downloaded during the build.
+The container listens on `$PORT` (hosting services may set it) or 7860 when `PORT` is
+unset. The Mask R-CNN weights and the breed model (from the public Hugging Face
+repo) are downloaded **during the build**, so a new instance starts without
+downloading anything. Build with `--build-arg BREED_MODEL_REPO=` to leave the
+breed model out.
 
 ## Models and hosting
 
 | What | Where | Status |
 |---|---|---|
 | Breed model (public model repo) | https://huggingface.co/thearyansingh/cattle-breed-classifier | ✅ published |
-| API | Runs locally (`uvicorn`, see [Run locally](#run-locally)) | Online hosting planned on **Google Cloud Run** |
+| API | **Modal**, app `cattle-analysis-api`, image on ghcr.io; see [below](#hosting-on-modal-free-credit) | Locally with `uvicorn` for development |
 
 The names describe the service, not the brand, so they stay valid if the
 website is renamed.
@@ -282,6 +285,54 @@ Pin a version with `GOPALAN_BREED_MODEL_REVISION`.
 Tip: if an upload hangs with no progress on Windows, set `HF_HUB_DISABLE_XET=1`
 to use the classic upload method (it shows a progress bar).
 
+### Hosting on Modal (free credit)
+
+The public API runs on **[Modal](https://modal.com)**, which signs in with
+GitHub. Its Starter plan includes a monthly compute credit (about $30), and the
+app scales to zero when idle, so normal use stays inside it. Other routes were
+tried and dropped: Google Cloud Run (enabling billing asked for a large up-front
+amount), Hugging Face Docker/Gradio Spaces (need PRO), Azure for Students
+(Microsoft blocked the sign-up).
+
+**Live address:** https://aryansinghh07--cattle-analysis-api-api.us-east.modal.run
+(`/health`, `/docs`). Set `NEXT_PUBLIC_API_URL` in the website to it.
+
+**The image** is built by GitHub Actions
+([`.github/workflows/api-image.yml`](../.github/workflows/api-image.yml)) and
+published, public, to `ghcr.io/aryansinghh07/cattle-analysis-api`: tags
+`latest` and the short commit on `main`, and `pr-<number>` for pull requests.
+Modal pulls that image; [`modal_app.py`](modal_app.py) only adds settings.
+
+**One-time setup:** `pip install modal`, then `modal token new` (opens the
+browser to approve).
+
+**Deploy or update** (from the repository root):
+
+```bash
+modal deploy api/modal_app.py                       # the "latest" image
+API_IMAGE_TAG=pr-55 modal deploy api/modal_app.py   # test a pull request's image
+```
+
+| Setting | Value | Why |
+|---|---|---|
+| CPU / memory | 4 CPUs / 2 GiB | an analysis peaks at about 0.9 GB; it took about 12 s on 1 CPU, 7.5 s on 2 and 5.5 s on 4 |
+| Containers | 0 to 1, 2 requests at a time | free while idle; one container keeps `/recompute`'s photo cache together |
+| Warm after last request | 2 minutes | idle-but-warm time also uses credit |
+| Timeout | 120 s | |
+
+Settings sent (all public, no secrets): `GOPALAN_SUPABASE_URL` and
+`GOPALAN_SUPABASE_PUBLISHABLE_KEY` (read from `api/.env` if not set) and
+`GOPALAN_ALLOWED_ORIGINS` (override with `ALLOWED_ORIGINS='["https://…"]'`).
+`modal_app.py` refuses a Supabase secret key.
+
+Modal chooses the server location (currently US East); picking a region needs a
+paid plan. The first request after an idle period starts a container, which
+takes about 15–30 seconds (cold start).
+
+Check a deployment end to end (signs in as the test user, saves, reviews and
+cleans up): `python scripts/live_check.py photo.jpg --url <live address>` from
+the `api` folder.
+
 ### Hugging Face Spaces (needs PRO)
 
 `scripts/deploy_space.py` deploys the API as a Hugging Face **Docker Space**.
@@ -298,7 +349,7 @@ python scripts/deploy_space.py --space thearyansingh/cattle-analysis-api \
 ```
 
 The API needs about 2 GB of memory (PyTorch + Mask R-CNN), so hosting tiers
-with 512 MB are too small.
+with 512 MB are too small. Modal (above) is the current host.
 
 ## Tests
 
