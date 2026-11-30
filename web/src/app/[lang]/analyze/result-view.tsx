@@ -154,7 +154,7 @@ export function ResultView({ lang, t, ta, bcs, breed, measurements, warnings, dr
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row">
         <button type="button" onClick={onRestart} className="min-h-14 flex-1 rounded-control bg-forest px-6 text-lg font-bold text-white hover:bg-forest-dark">{t.analyzeAnother}</button>
         <button type="button" onClick={onBack} className="min-h-14 flex-1 rounded-control border-2 border-line bg-surface px-6 text-lg font-bold">{t.backToPoints}</button>
-        <Link href={`/${lang}/help`} className="flex min-h-14 flex-1 items-center justify-center rounded-control border-2 border-line bg-surface px-6 text-lg font-semibold text-ink no-underline">{t.wrongScore}</Link>
+        <Link href={`/${lang}/help/new?category=wrong_score`} className="flex min-h-14 flex-1 items-center justify-center rounded-control border-2 border-line bg-surface px-6 text-lg font-semibold text-ink no-underline">{t.wrongScore}</Link>
       </div>    </div>
   );
 }
