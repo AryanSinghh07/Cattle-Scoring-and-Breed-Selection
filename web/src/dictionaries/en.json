@@ -9,7 +9,8 @@
     "comingSoon": "Coming soon",
     "comingSoonText": "This part of the new app is being built.",
     "backHome": "Back to home",
-    "beta": "Beta"
+    "beta": "Beta",
+    "seeFaq": "Meanwhile, the FAQ answers common questions."
   },
   "nav": {
     "main": "Main",
@@ -69,7 +70,9 @@
     "bannerCta": "Create a free account",
     "exampleThin": "Thin",
     "examplePoints": "8 body points placed by the AI",
-    "exampleAlt": "A Red Sindhi cow with the body points placed by the AI"
+    "exampleAlt": "A Red Sindhi cow with the body points placed by the AI",
+    "faq": "FAQ",
+    "about": "About"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -607,5 +610,143 @@
     "vaccineReminders": "Set vaccination reminders",
     "source": "All advice is from the NDDB (2024) Handbook of Good Dairy Husbandry Practices. Medicines and doses are left out on purpose: only a vet should decide them.",
     "sourceLink": "Read the handbook (PDF)"
+  },
+  "guide": {
+    "title": "Photo guide",
+    "intro": "Good photos give a better score. Here is how to take them, step by step.",
+    "ctaAnalyze": "Start analysing",
+    "ctaMarker": "Print the marker",
+    "needTitle": "What you need",
+    "need1": "A phone with a camera",
+    "need2": "A printed marker (optional, for centimetres)",
+    "need3": "Daylight, or a bright, evenly lit place",
+    "need4": "Someone to hold the animal still",
+    "mapTitle": "Where to stand",
+    "mapText": "Seen from above. Stand at the side for the main photo; the back and top photos are optional.",
+    "mapSide": "Side photo",
+    "mapBack": "Back photo",
+    "mapTop": "Top photo: from above",
+    "mapMarker": "Marker",
+    "mapRequired": "required",
+    "mapOptional": "optional",
+    "diagramAlt": "Diagram seen from above: the animal in the middle, the camera at its side for the side photo and behind it for the back photo, and the marker standing beside the animal.",
+    "sideTitle": "Side photo (required)",
+    "side1": "Get the whole animal in the frame, from nose to tail and down to the hooves, with a little space around it",
+    "side2": "Stand square to the animal's side, not at an angle, and hold the phone at about the height of its belly",
+    "side3": "Only one animal in the photo. If there are more, the app uses the biggest one",
+    "side4": "Make sure the belly line shows between the front and back legs",
+    "side5": "Stand close enough that the animal fills most of the photo, so the rib area is big enough to judge",
+    "side6": "Keep the sun behind you and hold the phone steady so the photo is sharp",
+    "exampleAlt": "Example side photo of a cow with the body points the app finds",
+    "exampleCaption": "A good side photo. Green points look right; orange points ask you to check. The dashed box is the rib area.",
+    "markerTitle": "The marker (for centimetres)",
+    "marker1": "Print it at actual size (15 cm on A4, or 20 cm on A3) and choose the same size in the app",
+    "marker2": "Glue it on cardboard so it stays flat, and keep the white border",
+    "marker3": "Stand it beside the animal, facing the camera, at the same distance as the animal",
+    "marker4": "Keep it upright. A tilted marker makes the measurements a little off",
+    "marker5": "Without the marker you still get a body condition score, but no centimetres",
+    "extraTitle": "Back and top photos (optional)",
+    "extraText": "They add rump and hip widths for a better score. The marker must be visible in both.",
+    "back1": "Back: stand directly behind the animal so both hip bones show",
+    "top1": "Top: take it from directly above the back (for example from a wall or a loft), showing the back from the shoulders to the tail",
+    "pointsTitle": "Check the points",
+    "points1": "Green points look right; orange points ask you to check",
+    "points2": "Drag a point to the right spot. The score updates as you move it",
+    "points3": "The dashed box is the rib area: drag its corners to cover the ribs",
+    "mistakesTitle": "Common mistakes",
+    "m1": "Animal standing at an angle, or walking",
+    "m2": "Head, tail or hooves cut off",
+    "m3": "Several animals overlapping",
+    "m4": "Too dark, or taken against the sun",
+    "m5": "Marker tilted, or far behind or in front of the animal",
+    "m6": "Blurry photo"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "intro": "Short answers about how Gopalan AI works, your data and where our information comes from.",
+    "more": "Still stuck? Read the photo guide or the health help, or call your vet.",
+    "items": [
+      {
+        "q": "What is a body condition score (BCS)?",
+        "a": "A score from 1 (very thin) to 5 (obese) for how much fat and muscle an animal carries. It helps you feed right: NDDB advises a score of 3.5 at calving."
+      },
+      {
+        "q": "How does the app score my animal?",
+        "a": "It finds the animal in your side photo, places body points (nose, back, belly, legs and the rib area) and measures the body shape. You check the points and the score updates. Top and back photos add rump and hip widths."
+      },
+      {
+        "q": "How accurate is the score?",
+        "a": "It is estimated from body shape and is still in beta: it has not yet been checked against expert scores. Reviewers check saved results to improve it. Use it as a guide, not as a vet's assessment."
+      },
+      {
+        "q": "Do I need the printed marker?",
+        "a": "No. Without it you still get a score. With it, the app can measure in centimetres and compare rump and hip widths."
+      },
+      {
+        "q": "The score looks wrong. What should I do?",
+        "a": "First check the points: drag any that are in the wrong place and the score updates. If it still looks wrong, retake the photo side-on, in good light, with the whole animal in the frame (see the photo guide). Saved results are checked by our reviewers."
+      },
+      {
+        "q": "Which breeds can it recognise?",
+        "a": "16 Indian breeds: 8 cattle and 8 buffalo. If it isn't sure, it shows the closest matches and you can choose. The breed guide describes 28 breeds."
+      },
+      {
+        "q": "Do I need an account?",
+        "a": "Not to analyse a photo. Sign in to save your animals, see their history, keep feed plans and set reminders."
+      },
+      {
+        "q": "Who can see my photos?",
+        "a": "Photos are saved only if you tick the box. They are stored in your own private folder, and only you and our reviewers can see them. They are never public."
+      },
+      {
+        "q": "Where do the feeding numbers come from?",
+        "a": "From published tables: Kearl (1982) for nutrient needs and NDDB for feed values. Each feed plan links to its sources."
+      },
+      {
+        "q": "Can I get reminders on my phone?",
+        "a": "Yes. Add a reminder, then use \"Add to calendar\" to put it in your phone's calendar, which will alert you."
+      },
+      {
+        "q": "Does it work without internet?",
+        "a": "No. Analysing a photo and saving your data need an internet connection."
+      },
+      {
+        "q": "Is it free?",
+        "a": "Yes. Gopalan AI is free to use, and its code is open source under the MIT licence."
+      },
+      {
+        "q": "Can it replace a vet?",
+        "a": "No. For illness, injury or anything unusual, call your vet. In many states you can also call 1962, the animal helpline."
+      }
+    ]
+  },
+  "about": {
+    "title": "About Gopalan AI",
+    "lead": "Gopalan AI helps farmers check the body condition of cattle and buffalo from a phone photo, and plan feeding and care using trusted Indian sources.",
+    "whyTitle": "Why we built it",
+    "whyText": "Body condition shows whether an animal is getting the right feed. Scoring it usually needs a trained eye. Gopalan AI makes a quick, repeatable check possible for every farmer, in English and Hindi.",
+    "whatTitle": "What it does",
+    "what1": "Body condition score from a side photo, with points you can check and move",
+    "what2": "Breed recognition for 16 Indian cattle and buffalo breeds",
+    "what3": "A feed calculator that balances a ration from your own feeds and prices",
+    "what4": "Reminders for vaccination, deworming and breeding, which you can add to your phone's calendar",
+    "what5": "A breed guide and health help you can read any time",
+    "howTitle": "How it works",
+    "how1": "You take a side photo, plus top and back photos if you can",
+    "how2": "The AI finds the animal and places body points",
+    "how3": "You check the points and move any that are off",
+    "how4": "The app measures the body shape and gives a score, and reviewers check saved results to make it better",
+    "sourcesTitle": "Where our information comes from",
+    "sources1": "Health, vaccination and care: NDDB (2024) Handbook of Good Dairy Husbandry Practices",
+    "sources2": "Breeds: NDDB Dairy Knowledge Portal, compiled from NBAGR's breed database",
+    "sources3": "Feeding: Kearl (1982) nutrient requirements and NDDB feed tables",
+    "dataTitle": "Your data",
+    "dataText": "Your animals, results and reminders are visible only to you. Photos are saved only if you agree, and only you and our reviewers can see them.",
+    "openTitle": "Open source",
+    "openText": "Gopalan AI's code is public under the MIT licence.",
+    "openLink": "See the code on GitHub",
+    "betaTitle": "Still in beta",
+    "betaText": "The body condition score has not yet been checked against expert scores. We are collecting reviewed results to improve it. Treat it as a guide, not a diagnosis.",
+    "madeBy": "Made by Aryan Singh."
   }
 }

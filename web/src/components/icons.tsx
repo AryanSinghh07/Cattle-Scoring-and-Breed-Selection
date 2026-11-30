@@ -75,3 +75,6 @@ export const PillIcon = (p: IconProps) => (
 export const CalendarIcon = (p: IconProps) => (
   <Svg {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></Svg>
 );
+export const XIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M6 6l12 12M18 6L6 18" /></Svg>
+);
