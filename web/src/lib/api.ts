@@ -113,6 +113,28 @@ export type AnalysisDetail = AnalysisSummary & {
   model_versions: Record<string, unknown>;
 };
 
+// ---- review (/review): reviewers and admins only ---------------------------------
+
+export type ReviewQueueItem = {
+  id: string;
+  created_at: string;
+  bcs_score: number | null;
+  bcs_confidence: number | null;
+  breed_slug: string | null;
+  breed_confidence: number | null;
+  breed_unsure: boolean | null;
+  measurements: Measurements | null;
+  photos: Partial<Record<View, string>>;
+  photo_urls: Partial<Record<View, string>>;
+};
+export type MyReview = { id: string; decision: "confirmed" | "corrected"; bcs_score: number | null; breed_slug: string | null; notes: string | null };
+export type ReviewItem = ReviewQueueItem & {
+  points: Partial<Record<View, Points>>;
+  photo_consent: boolean;
+  my_review: MyReview | null;
+};
+export type ReviewInput = { decision: "confirmed" | "corrected"; bcs_score?: number | null; breed_slug?: string | null; notes?: string | null };
+
 // ---- feed calculator (/ration) -------------------------------------------------
 
 export type FeedInfo = {
@@ -232,6 +254,24 @@ export const api = {
   },
   listAnalyses: () => request<AnalysisSummary[]>("/analyses", { auth: true }),
   getAnalysis: (id: string) => request<AnalysisDetail>(`/analyses/${id}`, { auth: true }),
+
+  reviewQueue: (limit = 20) => request<{ waiting: number; items: ReviewQueueItem[] }>(`/review/queue?limit=${limit}`, { auth: true }),
+  reviewItem: (id: string) => request<ReviewItem>(`/review/${id}`, { auth: true }),
+  submitReview: (id: string, body: ReviewInput) => request<MyReview>(`/review/${id}`, { method: "PUT", auth: true, ...json(body) }),
+
+  /** Download the reviewed labels (reviewers get their own, admins everyone's). */
+  async exportLabels(format: "jsonl" | "csv"): Promise<Blob> {
+    const t = await token();
+    if (!t) throw new ApiError(401, "not_signed_in", "Sign in to continue.");
+    let res: Response;
+    try {
+      res = await fetch(`${apiBase()}/review/export/labels?format=${format}`, { headers: { Authorization: `Bearer ${t}` } });
+    } catch {
+      throw new ApiError(0, "network", "Can't reach the analysis service. Check your connection and try again.");
+    }
+    if (!res.ok) throw new ApiError(res.status, "http_error", `Request failed (${res.status})`);
+    return res.blob();
+  },
 
   rationFeeds: () => request<{ sources: Record<string, string>; feeds: FeedInfo[]; disclaimer: string }>("/ration/feeds"),
   rationPlan: (animal: RationAnimal, feeds: FeedOffer[]) =>
