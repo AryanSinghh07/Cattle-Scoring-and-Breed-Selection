@@ -30,7 +30,7 @@ test("health help: search and open a condition", async ({ page }) => {
   await page.goto("/en/health");
   await expect(page.getByRole("link", { name: "Call 1962" })).toHaveAttribute("href", "tel:1962");
   await page.getByRole("searchbox").fill("udder");
-  await expect(page.getByText("1 problems")).toBeVisible();
+  await expect(page.getByText("1 problem", { exact: true })).toBeVisible(); // #68: singular
   await page.getByRole("heading", { name: "Mastitis (udder infection)" }).click();
   await expect(page.getByText("Throw away the milk for at least 4 days")).toBeVisible();
 });
