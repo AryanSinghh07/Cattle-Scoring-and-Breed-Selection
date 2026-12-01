@@ -103,7 +103,7 @@ export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
         </>
       )}
       {rem.log && <DoneHistory log={rem.log} lang={lang} t={t} ta={ta} animals={animals} />}
-      <p className="rounded-2xl bg-[#e3ecf5] p-4 text-[14px] leading-relaxed text-[#1e4e79]">{t.pushSoon}</p>
+      <p className="rounded-2xl bg-[#e3ecf5] p-4 text-[14px] leading-relaxed text-[#1e4e79]">{t.calendarTip}</p>
     </div>
   );
 }
