@@ -225,8 +225,8 @@ The breed model's accuracy and training data are documented in [ml/README.md](ml
 
 ## 🖼️ Image credits and licences
 
-The breed photos are free-licence photos. Each breed page also shows its author, source and licence.
-Photos under **CC BY-SA** are shared under the same licence; they are resized to 960 px (no other changes).
+Each breed page shows its photo's author, source and licence. Photos are resized to 960 px at most (no other changes).
+Photos under **CC BY-SA** are shared under the same licence.
 
 | Breed | Original | Author | Source | Licence |
 |---|---|---|---|---|
@@ -250,8 +250,18 @@ Photos under **CC BY-SA** are shared under the same licence; they are resized to
 | Nagori | [Nagori 01.JPG](https://commons.wikimedia.org/wiki/File:Nagori_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Vechur | [Vechur 01.JPG](https://commons.wikimedia.org/wiki/File:Vechur_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Punganur | [Punganur cattle-3-praba pet-salem-India.jpg](https://commons.wikimedia.org/wiki/File:Punganur_cattle-3-praba_pet-salem-India.jpg) | Yercaud-elango | Wikimedia Commons | [![CC BY-SA 4.0](https://img.shields.io/badge/CC_BY--SA_4.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Surti | [353d8.jpeg](https://cdn.creatures.com/fb8/6bd/1a6/353d8.jpeg) | Creatures (uploader not named) | creatures.com | [![All rights reserved](https://img.shields.io/badge/All_rights_reserved-B42318)](https://www.creatures.com/terms) · permission being requested |
+| Mehsana | [mehsana_buffalo_bull.jpg](https://www.dairyknowledge.in/article/mehsana) | NDDB | NDDB Dairy Knowledge Portal | [![Reproduced with acknowledgement](https://img.shields.io/badge/Reproduced_with_acknowledgement-1f6feb)](https://www.dairyknowledge.in/article/website-policies) |
+| Bhadawari | [image-6.png](https://pratapgarhpure.com/wp-content/uploads/2025/11/image-6.png) | Pratapgarh Pure | pratapgarhpure.com | [![All rights reserved](https://img.shields.io/badge/All_rights_reserved-B42318)](https://pratapgarhpure.com/terms-and-conditions/) · permission being requested |
+| Nagpuri | [Nagpuri-male.jpg](https://buffalopedianew.cirb.res.in/nagpuri/) | ICAR-CIRB, Hisar | Buffalopedia | [![Reproduced with acknowledgement](https://img.shields.io/badge/Reproduced_with_acknowledgement-1f6feb)](https://cirb.res.in/copyright/) |
+| Pandharpuri | [pandharpuri_buffalo.jpg](https://www.dairyknowledge.in/article/pandharpuri) | NDDB | NDDB Dairy Knowledge Portal | [![Reproduced with acknowledgement](https://img.shields.io/badge/Reproduced_with_acknowledgement-1f6feb)](https://www.dairyknowledge.in/article/website-policies) |
+| Banni | [Banni-female.jpg](https://buffalopedianew.cirb.res.in/banni/) | ICAR-CIRB, Hisar | Buffalopedia | [![Reproduced with acknowledgement](https://img.shields.io/badge/Reproduced_with_acknowledgement-1f6feb)](https://cirb.res.in/copyright/) |
+| Marathwadi | [Marathwadi-female-1.jpg](https://buffalopedianew.cirb.res.in/marathawadi/) | ICAR-CIRB, Hisar | Buffalopedia | [![Reproduced with acknowledgement](https://img.shields.io/badge/Reproduced_with_acknowledgement-1f6feb)](https://cirb.res.in/copyright/) |
+| Chilika | [chilka.jpg](https://www.dairyknowledge.in/article/chilika) | NDDB | NDDB Dairy Knowledge Portal | [![Reproduced with acknowledgement](https://img.shields.io/badge/Reproduced_with_acknowledgement-1f6feb)](https://www.dairyknowledge.in/article/website-policies) |
 
-**Breeds without a photo yet:** Surti, Mehsana, Bhadawari, Nagpuri, Pandharpuri, Banni, Marathwadi, Chilika. No free-licence photo that clearly shows the breed was found ([#86](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/86)); their pages show a placeholder.
+**The last 8 buffalo photos** ([#92](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/92)) have no Creative Commons licence:
+- **NDDB** (Mehsana, Pandharpuri, Chilika) and **ICAR-CIRB** (Nagpuri, Banni, Marathwadi): their copyright policies say material "may be reproduced free of charge" when "the source must be prominently acknowledged", so each photo names its source. Written permission is also being requested, because their disclaimers use stricter wording.
+- **Surti** (creatures.com) and **Bhadawari** (pratapgarhpure.com): both sites say "all rights reserved". Permission is being requested; if it is refused, the photo will be removed.
 
 **Other images**
 
