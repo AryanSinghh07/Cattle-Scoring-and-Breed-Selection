@@ -49,3 +49,5 @@ CLAUDE.md
 /test-results/
 /playwright-report/
 /blob-report/
+/site-check-results.json
+/test-results-live/
