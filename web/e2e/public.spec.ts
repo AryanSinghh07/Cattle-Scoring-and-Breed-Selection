@@ -1,4 +1,7 @@
+import path from "node:path";
 import { expect, isPhone, test } from "./test";
+
+const PHOTO = path.join(__dirname, "..", "public", "images", "example-cow.jpg");
 
 // Pages anyone can open without signing in.
 
@@ -115,4 +118,49 @@ test("Install app button opens the browser's install dialog (#111)", async ({ pa
 
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ id: "/", scope: "/", start_url: "/", display: "standalone" });
+});
+
+test("phone: the bottom bar stays on screen while scrolling (#117)", async ({ page }) => {
+  test.skip(!isPhone(page), "phones only");
+  await page.goto("/en");
+  const bar = page.getByRole("navigation", { name: "Main" }).last();
+  const vh = page.viewportSize()!.height;
+  for (const y of [0, 900, 2000]) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(150);
+    const box = await bar.boundingBox();
+    expect(box, `bar at scroll ${y}`).not.toBeNull();
+    expect(Math.abs(box!.y + box!.height - vh), `bar touches the bottom at scroll ${y}`).toBeLessThan(2);
+  }
+});
+
+test("wide screens get a bigger page, and dragging a point still follows the mouse (#117)", async ({ page }) => {
+  test.skip(isPhone(page), "desktop only");
+  // Playwright's boundingBox() misreads positions under CSS zoom, so measure the way the page does
+  const rect = (sel: string) => page.evaluate((q) => {
+    const r = document.querySelector(q)!.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: r.width };
+  }, sel);
+  await page.setViewportSize({ width: 2400, height: 1300 });
+  await page.goto("/en");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).zoom)).toBe("1.45");
+  expect((await rect("main")).width, "the content column fills more of the screen").toBeGreaterThan(1600);
+
+  await page.goto("/en/analyze");
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[type="file"]').first().setInputFiles(PHOTO);
+  await page.getByRole("button", { name: "Analyze photo" }).click();
+  await page.locator('g[role="button"]').first().waitFor();
+  const dot = 'g[role="button"] circle:nth-of-type(2)';
+  await page.locator('svg[role="group"]').scrollIntoViewIfNeeded();
+  // wait until the photo has loaded and the points stop moving
+  let a = await rect(dot);
+  await expect.poll(async () => { const now = await rect(dot); const same = now.x === a.x && now.y === a.y; a = now; return same; }).toBe(true);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 80, a.y + 50, { steps: 5 });
+  await page.mouse.up();
+  const b = await rect(dot);
+  expect(Math.abs(b.x - (a.x + 80)), "x under the mouse").toBeLessThan(3);
+  expect(Math.abs(b.y - (a.y + 50)), "y under the mouse").toBeLessThan(3);
 });
