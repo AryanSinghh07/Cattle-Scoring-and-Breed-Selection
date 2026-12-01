@@ -41,12 +41,13 @@ Free, bilingual (English + हिन्दी) and built for Indian farmers and 
 | 📷 | **Photo analysis with a live camera guide** | Take a side photo (top and back optional) with the camera's on-screen frame. The AI finds the animal and places its body points; you can drag any point that's off. |
 | 📏 | **Body condition score** (1–5, beta) | Scored from body shape; centimetre measurements when a printed ArUco marker is in the photo. Farmer view and expert view. |
 | 🐄 | **Breed recognition** | 16 Indian breeds (8 cattle, 8 buffalo); says "unsure" and shows its top guesses instead of a wrong answer. |
-| 📒 | **My animals and history** | Save results to each animal and see body condition over time (sign-in needed). |
+| 📒 | **My animals and history** | Save results to each animal and see body condition over time; a "My farm" summary counts animals per breed (sign-in needed). |
 | 🌾 | **Feeding plan** | A least-cost daily ration from your own feeds and prices that meets energy and protein needs (Kearl 1982, NDDB feed tables). |
-| ⏰ | **Reminders and phone notifications** | Feeding, vaccination, deworming, breeding, body-condition checks; schedules from the NDDB handbook; "Add to calendar" and push notifications. |
+| ⏰ | **Reminders and phone notifications** | Feeding, vaccination, deworming, breeding, body-condition checks; schedules from the NDDB handbook; "Add to calendar" and push notifications; a "done" history with Undo. |
 | 📚 | **Breed guide** | 28 Indian cattle and buffalo breeds with facts from NDDB/NBAGR, photos and a milk comparison. |
 | 🩺 | **Health help** | 18 common problems with signs, first steps and prevention from the NDDB handbook; emergency "call 1962" button. |
-| 💬 | **Help and support** | FAQ, and questions to the team with replies and a "new reply" badge. |
+| 💬 | **Help and support** | FAQ, and questions to the team (with up to 3 photos), replies and a "new reply" badge. |
+| 👤 | **Account and privacy** | Profile with optional username and address; forgot/change password and change email; **delete my account** with 30 days to recover it. |
 | ✅ | **Human review** | Reviewers confirm or correct the AI's score and breed; corrections become training labels. |
 
 Everything is in **English and Hindi**, works on phones (installable as an app) and PCs, and the BCS score is clearly marked **beta**: a guide, not a vet's diagnosis.
@@ -108,12 +109,12 @@ Everything is in **English and Hindi**, works on phones (installable as an app) 
 | **Photo analysis** | Embedded Gradio analyzer; body points clicked by hand | **Automatic** body points (Mask R-CNN), ArUco marker for cm | Camera with **live framing guide**, draggable points, live re-score | Per-species detection and guides |
 | **Body condition score** | Original analyzer (8 scoring bugs found and fixed in v2) | **BCS v2** (1–5, 0.25 steps, beta) | BCS v2 with farmer/expert views and **human review** | Species-specific scales; learned model from reviewer labels |
 | **Breed** | Breed info pages | **16-breed model** (72% exact, 90% top-3, "unsure" option) | Same model, breed choice in results, **28-breed guide** | Breeds of the new animals |
-| **Accounts and history** | — | Database, private photo storage, security rules | Sign-in, my animals, history chart, saved results | ✓ |
+| **Accounts and history** | — | Database, private photo storage, security rules | Sign-in, my animals, history chart, saved results, farm summary, password reset, **delete with 30-day recovery** | ✓ |
 | **Feeding** | — | — | **Feed calculator** (least-cost ration) | Per-species feeding |
-| **Reminders** | — | — | 6 types, NDDB schedules, calendar file, **push notifications** | ✓ |
+| **Reminders** | — | — | 6 types, NDDB schedules, calendar file, **push notifications**, done history with Undo | ✓ |
 | **Health and guides** | Health pages (unsourced), photo guide | — | **Sourced** health help (NDDB 2024), photo guide, FAQ | Health guides for new animals |
 | **Languages** | English | — | **English + Hindi** | ✓ (more languages possible) |
-| **Support and review** | — | Review API | **Tickets**, admin screen, **reviewer screen** | ✓ |
+| **Support and review** | — | Review API | **Tickets** with photos, admin screen, **reviewer screen** | ✓ |
 | **Quality checks** | Lint + build | + ML and API tests | + database-rule tests, **browser tests on phone and PC**, scheduled live-site check | ✓ |
 | **Hosting** | Netlify | API on Modal, Supabase | Netlify + Modal + Supabase, **₹0** | ✓ |
 
@@ -191,7 +192,7 @@ cd api && pip install -r requirements.txt   # see api/README.md for models and .
 uvicorn app.main:app --reload               # http://127.0.0.1:8000/docs
 ```
 
-More detail: [web](web/README.md) · [api](api/README.md) · [ml](ml/README.md) · [supabase](supabase/README.md) · [deploying the website](docs/deploy-web.md) · [phone notifications](docs/push-setup.md)
+More detail: [web](web/README.md) · [api](api/README.md) · [ml](ml/README.md) · [supabase](supabase/README.md) · [deploying the website](docs/deploy-web.md) · [phone notifications](docs/push-setup.md) · [account deletion](docs/account-deletion.md)
 
 ---
 
@@ -199,7 +200,7 @@ More detail: [web](web/README.md) · [api](api/README.md) · [ml](ml/README.md) 
 
 Every pull request runs:
 
-- **Website:** lint, type-check, build; unit checks for reminder schedules and notification texts.
+- **Website:** lint, type-check, build; unit checks for reminder schedules, notification texts and the account clean-up job.
 - **Database rules:** every migration plus the security self-check, run in **PGlite** (Postgres in WebAssembly). Users can never see each other's data.
 - **Browser tests (Playwright):** the main flows at **phone and desktop size**, including the live camera, against a built-in fake backend (no secrets, no real data).
 - **API and ML:** pytest suites.
