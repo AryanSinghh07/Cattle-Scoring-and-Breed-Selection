@@ -1,4 +1,11 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./test";
+
+/** The fake camera can take a while to start when many browsers run at once (#82). */
+async function waitLive(camera: Locator) {
+  await expect.poll(() => camera.locator("video").evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 30_000 }).toBeGreaterThan(0);
+  await expect(camera.getByRole("button", { name: /Take photo|फ़ोटो लें/ })).toBeEnabled({ timeout: 30_000 });
+}
 
 // Chromium's fake camera (a moving test pattern) stands in for a real one.
 test.use({
@@ -13,8 +20,8 @@ test("live camera: guide, take a photo, use it and analyze", async ({ page }) =>
 
   const camera = page.getByRole("dialog", { name: "Side view photo" });
   await expect(camera).toBeVisible();
+  await waitLive(camera);
   await expect(camera.getByText(/Fit the whole animal, nose to tail/)).toBeVisible();
-  await expect.poll(() => camera.locator("video").evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
 
   await camera.getByRole("button", { name: "Take photo" }).click();
   await camera.getByRole("button", { name: "Use photo" }).click();
@@ -32,7 +39,7 @@ test("live camera: retake, and Escape closes it and releases the camera", async 
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Live camera with guide" }).click();
   const camera = page.getByRole("dialog", { name: "Side view photo" });
-  await expect.poll(() => camera.locator("video").evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
+  await waitLive(camera);
   await camera.getByRole("button", { name: "Take photo" }).click();
   await camera.getByRole("button", { name: "Retake" }).click();
   await expect(camera.getByRole("button", { name: "Take photo" })).toBeEnabled();
@@ -64,6 +71,7 @@ test("live camera in Hindi", async ({ page }) => {
   await page.goto("/hi/analyze");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "गाइड के साथ लाइव कैमरा" }).click();
+  await waitLive(page.getByRole("dialog"));
   await expect(page.getByRole("dialog")).toContainText("पूरा पशु");
 });
 
@@ -72,7 +80,7 @@ test("live camera: the guide sits exactly over the camera picture", async ({ pag
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Live camera with guide" }).click();
   const camera = page.getByRole("dialog", { name: "Side view photo" });
-  await expect.poll(() => camera.locator("video").evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
+  await waitLive(camera);
   const guide = camera.locator("svg[viewBox='0 0 100 100']").locator("..");
   await expect(guide).toBeVisible();
   // the guide box has the camera picture's shape (shown whole, not cropped)
