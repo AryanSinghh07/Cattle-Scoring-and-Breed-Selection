@@ -168,6 +168,67 @@ test("account: my farm, username and address (#100)", async ({ page, backend, er
   expect(backend.tables.profiles[0]).toMatchObject({ village: "Rampur", district: "Hisar", state: "haryana", pin_code: "125001" });
 });
 
+test("forgot password sends a reset link (#101)", async ({ page, backend }) => {
+  await page.goto("/en/sign-in");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page).toHaveURL(/\/en\/forgot-password$/);
+  await page.waitForLoadState("networkidle");
+  // the sign-in page stays in the DOM (hidden) after navigating, so look up visible fields by role
+  await page.getByRole("textbox", { name: "Email" }).fill("not-an-email");
+  await page.getByRole("button", { name: "Send link" }).click();
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await page.getByRole("textbox", { name: "Email" }).fill("farmer@e2e.test");
+  await page.getByRole("button", { name: "Send link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "farmer@e2e.test" })).toBeVisible();
+  expect(backend.recoveries).toEqual(["farmer@e2e.test"]);
+  expect(backend.calls.some((c) => c.startsWith("POST /auth/v1/recover") && c.includes("reset-password"))).toBe(true);
+});
+
+test("the reset link lets you set a new password (#101)", async ({ page, backend }) => {
+  await page.goto(`/en/reset-password${backend.recoveryHash()}`);
+  await expect(page.getByText("For farmer@e2e.test")).toBeVisible();
+  await page.getByLabel("New password", { exact: true }).fill("new-password-1");
+  await page.getByLabel("Repeat the new password").fill("new-password-2");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("The two new passwords are not the same.")).toBeVisible();
+  await page.getByLabel("Repeat the new password").fill("new-password-1");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("Your password is changed")).toBeVisible();
+  expect(backend.authUpdates).toEqual([expect.objectContaining({ password: "new-password-1" })]);
+});
+
+test("an old reset link says it expired (#101)", async ({ page }) => {
+  await page.goto("/en/reset-password");
+  await expect(page.getByText("This link has expired")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("link", { name: "Send a new link" })).toBeVisible();
+});
+
+test("account: change password and email (#101)", async ({ page, backend, errors }) => {
+  await signIn(page, "/en/account");
+  const pw = page.locator("form", { has: page.getByRole("heading", { name: "Change password" }) });
+  await pw.getByLabel("Current password").fill("wrong-password");
+  await pw.getByLabel("New password", { exact: true }).fill("brand-new-pass");
+  await pw.getByLabel("Repeat the new password").fill("brand-new-pass");
+  await pw.getByRole("button", { name: "Change password" }).click();
+  await expect(pw.getByRole("alert")).toContainText("current password is wrong");
+  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("400"))); // the refused check is logged by the browser
+  expect(backend.authUpdates).toHaveLength(0);
+  await pw.getByLabel("Current password").fill("e2e-password");
+  await pw.getByRole("button", { name: "Change password" }).click();
+  await expect(pw.getByRole("status")).toContainText("Password changed.");
+  expect(backend.authUpdates).toEqual([expect.objectContaining({ password: "brand-new-pass" })]);
+
+  const mail = page.locator("form", { has: page.getByRole("heading", { name: "Change email" }) });
+  await mail.getByLabel("New email").fill("FARMER@e2e.test");
+  await mail.getByRole("button", { name: "Change email" }).click();
+  await expect(mail.getByRole("alert")).toContainText("already your email");
+  await mail.getByLabel("New email").fill("new-farmer@e2e.test");
+  await mail.getByRole("button", { name: "Change email" }).click();
+  await expect(mail.getByRole("status")).toContainText("farmer@e2e.test and new-farmer@e2e.test");
+  expect(backend.authUpdates.at(-1)).toMatchObject({ email: "new-farmer@e2e.test" });
+});
+
 test("help pages need an account", async ({ page }) => {
   await page.goto("/en/help/new");
   await expect(page).toHaveURL(/\/en\/sign-in\?next=/);
