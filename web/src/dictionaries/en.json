@@ -487,7 +487,17 @@
     "forAnimal": "Reminders",
     "noneForAnimal": "No reminders for this animal yet.",
     "calendarTip": "Tip: \"Add to calendar\" also puts the reminder in your phone's calendar, with its own alarm.",
-    "tomorrow": "Tomorrow"
+    "tomorrow": "Tomorrow",
+    "doneTitle": "Done: {title}",
+    "doneNext": "Next: {when}",
+    "doneOnce": "This reminder is complete.",
+    "undo": "Undo",
+    "addNext": "Add the next one",
+    "close": "Close",
+    "history": "Done recently",
+    "doneAt": "Done {when}",
+    "wasDue": "was due {date}",
+    "showMore": "Show more"
   },
   "schedules": {
     "open": "Suggested reminders",
