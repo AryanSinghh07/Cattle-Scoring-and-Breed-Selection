@@ -11,3 +11,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Declared explicitly so Netlify always runs the build through its Next.js
+# runtime (routing, server rendering, images). Without it the build output was
+# uploaded as plain files and every page answered 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
