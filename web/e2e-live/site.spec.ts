@@ -59,5 +59,7 @@ test("API is up and its models are loaded", async ({ request }, info) => {
 test("deliberately broken page (test run only)", async ({ page }, info) => {
   test.skip(!BREAK, "only with SITE_CHECK_BREAK=true");
   test.skip(info.project.name !== "desktop", "checked once");
-  await open(page, "/en/site-check-deliberately-missing-page");
+  // Fail on purpose whatever the host does with unknown pages (some answer them with 200).
+  await page.goto("/en");
+  expect(false, "Deliberate failure (break=true): this run tests the automatic issue").toBe(true);
 });
