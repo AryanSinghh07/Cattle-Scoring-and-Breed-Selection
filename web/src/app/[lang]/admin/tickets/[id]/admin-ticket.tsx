@@ -155,7 +155,9 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
                 <dt className="text-muted">{t.breed}</dt><dd className="font-bold">{breedName(analysis.breed_slug, lang) ?? "–"}</dd>
                 <dt className="text-muted">{t.savedOn}</dt><dd className="font-bold">{formatDate(analysis.created_at, lang)}</dd>
               </dl>
-              {ticket.sent_to_review_at ? (
+              {!analysis.photo_consent ? (
+                <p className="text-[15px] text-muted">{t.noPhotos}</p>
+              ) : ticket.sent_to_review_at ? (
                 <p className="rounded-control bg-[#e3ecf5] px-4 py-3 text-[15px] font-semibold text-[#1e4e79]">
                   {t.sentToReview.replace("{date}", formatDate(ticket.sent_to_review_at, lang))}
                 </p>

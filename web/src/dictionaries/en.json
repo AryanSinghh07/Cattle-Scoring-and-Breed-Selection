@@ -833,6 +833,7 @@
     "reviewHint": "Reviewers will see this result first.",
     "errorSave": "Could not save. Please try again.",
     "saved": "Saved",
-    "phone": "Phone"
+    "phone": "Phone",
+    "noPhotos": "Its photos were not saved, so it can't go to the review queue."
   }
 }
