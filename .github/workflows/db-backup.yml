@@ -1,0 +1,79 @@
+# Encrypted database backup (#123). See docs/backup.md.
+#
+# The free Supabase plan has no backups you can restore yourself, so this
+# workflow dumps the app's data (schemas public and auth) and keeps it as an
+# ENCRYPTED workflow artifact for 30 days. The repository is public, so the
+# dump is never uploaded unencrypted.
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_DB_URL     the "Session pooler" connection string, with the database password
+#   BACKUP_PASSPHRASE   a long passphrase; you need it to open the backup
+name: Database backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 20 * * 0" # Sundays 20:40 UTC (02:10 Monday in India)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Add the secrets SUPABASE_DB_URL and BACKUP_PASSPHRASE to turn on backups (docs/backup.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ "${#BACKUP_PASSPHRASE}" -lt 16 ]; then
+            echo "::error::BACKUP_PASSPHRASE must be at least 16 characters."
+            exit 1
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pg_dump 17
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          # a pg_dump at least as new as the server (Supabase runs Postgres 15 or 17)
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Dump and encrypt
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -o pipefail
+          name="gopalan-db-$(date -u +%Y-%m-%d_%H%M).dump"
+          # custom format (compressed, restorable table by table); owners and grants come from the migrations
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges --schema=public --schema=auth \
+          | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 --passphrase-fd 3 -o "$name.gpg" 3<<<"$BACKUP_PASSPHRASE"
+          # never keep an unencrypted copy, and check the result really is encrypted
+          test -s "$name.gpg"
+          if head -c 5 "$name.gpg" | grep -q PGDMP; then echo "::error::not encrypted"; rm -f "$name.gpg"; exit 1; fi
+          echo "BACKUP_FILE=$name.gpg" >> "$GITHUB_ENV"
+          ls -lh "$name.gpg"
+
+      - name: Keep the encrypted backup for 30 days
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
