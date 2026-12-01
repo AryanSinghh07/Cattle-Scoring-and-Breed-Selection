@@ -79,3 +79,14 @@ test("pages declare their English/Hindi versions and canonical address", async (
   expect(link).toContain('<https://gopalanai.netlify.app/hi/breeds/gir>; rel="alternate"; hreflang="hi"');
   expect(link).toContain('hreflang="x-default"');
 });
+
+test("buffalo breed photos with credits (#86)", async ({ page }) => {
+  await page.goto("/en/breeds/toda");
+  await expect(page.getByRole("img", { name: "Toda" })).toBeVisible();
+  await expect(page.getByText("Photo: Timothy A. Gonsalves, Wikimedia Commons")).toBeVisible();
+  await expect(page.getByRole("link", { name: "CC BY-SA 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-sa/4.0");
+  await page.goto("/en/breeds/nili-ravi");
+  await expect(page.getByRole("img", { name: "Nili-Ravi" })).toBeVisible();
+  await expect(page.getByText("Photo: Gowandi, Flickr")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Public domain" })).toHaveAttribute("href", "https://creativecommons.org/publicdomain/mark/1.0/");
+});

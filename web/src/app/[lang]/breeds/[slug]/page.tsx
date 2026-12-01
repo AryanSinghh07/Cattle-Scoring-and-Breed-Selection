@@ -72,7 +72,7 @@ async function Breed({ params }: Pick<PageProps<"/[lang]/breeds/[slug]">, "param
           {b.photo && (
             <figcaption className="text-[12px] text-muted">
               <a href={b.photo.page} target="_blank" rel="noopener noreferrer" className="text-muted">
-                {t.photoBy.replace("{artist}", b.photo.artist)}
+                {t.photoBy.replace("{artist}", b.photo.artist).replace("{source}", new URL(b.photo.page).hostname.includes("flickr") ? "Flickr" : "Wikimedia Commons")}
               </a>
               {" · "}
               <a href={b.photo.licenseUrl} target="_blank" rel="noopener noreferrer license" className="text-muted">{b.photo.license}</a>

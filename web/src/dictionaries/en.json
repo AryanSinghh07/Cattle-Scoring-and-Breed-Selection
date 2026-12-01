@@ -567,7 +567,7 @@
     "aka": "Also called",
     "look": "How to recognise",
     "notes": "Good to know",
-    "photoBy": "Photo: {artist}, Wikimedia Commons",
+    "photoBy": "Photo: {artist}, {source}",
     "noPhoto": "No free-to-use photo of this breed yet",
     "yieldNote": "Milk depends a lot on feeding and care. These are breed averages, not what every animal gives.",
     "source": "Source: NDDB Dairy Knowledge Portal, compiled from NBAGR's AGRI-IS breed database.",
