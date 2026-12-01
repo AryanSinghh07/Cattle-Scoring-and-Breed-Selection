@@ -35,7 +35,7 @@ function Links({ lang, labels, pathname }: Props & { pathname: string | null }) 
   return (
     <nav
       aria-label={labels.main}
-      className="sticky bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface px-1 pb-[max(10px,env(safe-area-inset-bottom))] pt-1.5"
+      className="grid grid-cols-5 border-t border-line bg-surface px-1 pb-[max(10px,env(safe-area-inset-bottom))] pt-1.5"
     >
       {items.map(({ href, label, Icon, exact }) => {
         const active = pathname != null && (exact ? pathname === href : pathname.startsWith(href));
