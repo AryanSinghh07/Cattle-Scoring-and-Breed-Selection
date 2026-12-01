@@ -799,7 +799,7 @@
       },
       {
         "q": "Can I get reminders on my phone?",
-        "a": "Yes. Add a reminder, then use \"Add to calendar\" to put it in your phone's calendar, which will alert you."
+        "a": "Yes. Open Reminders and tap \"Turn on\" under Phone notifications: you'll get a notification when a reminder is due, even when the app is closed. On iPhone, first add Gopalan AI to your Home Screen (Share → Add to Home Screen). You can also use \"Add to calendar\" to get an alarm from your phone's calendar."
       },
       {
         "q": "Does it work without internet?",
