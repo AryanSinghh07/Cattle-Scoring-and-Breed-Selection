@@ -100,3 +100,69 @@ export async function attachableAnalyses(userId: string): Promise<AttachableAnal
   if (error) throw error;
   return (data ?? []) as unknown as AttachableAnalysis[];
 }
+
+// ---------------------------------------------------------------------------
+// Unread replies (nav badge)
+// ---------------------------------------------------------------------------
+
+/** How many of the user's tickets have a staff reply they haven't opened. */
+export async function unreadCount(userId: string): Promise<number> {
+  const { count, error } = await db()
+    .from("tickets")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", userId)
+    .eq("user_unread", true);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+// ---------------------------------------------------------------------------
+// Admins (row-level security lets only admins read others' tickets)
+// ---------------------------------------------------------------------------
+
+export type Owner = { full_name: string | null; phone: string | null };
+export type AdminTicket = Ticket & { owner_id: string; sent_to_review_at: string | null; owner: Owner | null };
+/** Admins can read an analysis only if its owner allowed photos (consent), so this may be null. */
+export type LinkedAnalysis = { id: string; created_at: string; bcs_score: number | null; breed_slug: string | null; photo_consent: boolean };
+
+const ADMIN_FIELDS = `${FIELDS}, owner_id, sent_to_review_at, owner:profiles(full_name, phone)`;
+
+export async function adminList(filter: { status: Status | "all"; category: Category | "all" }): Promise<AdminTicket[]> {
+  let q = db().from("tickets").select(ADMIN_FIELDS).order("last_message_at", { ascending: false }).limit(300);
+  if (filter.status !== "all") q = q.eq("status", filter.status);
+  if (filter.category !== "all") q = q.eq("category", filter.category);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as unknown as AdminTicket[];
+}
+
+export async function adminGet(id: string): Promise<{ ticket: AdminTicket; messages: Message[]; analysis: LinkedAnalysis | null } | null> {
+  const [t, m] = await Promise.all([
+    db().from("tickets").select(ADMIN_FIELDS).eq("id", id).maybeSingle(),
+    db().from("ticket_messages").select("id, from_staff, body, created_at").eq("ticket_id", id).order("created_at"),
+  ]);
+  if (t.error) throw t.error;
+  if (m.error) throw m.error;
+  if (!t.data) return null;
+  const ticket = t.data as unknown as AdminTicket;
+  let analysis: LinkedAnalysis | null = null;
+  if (ticket.analysis_id) {
+    const a = await db().from("analyses").select("id, created_at, bcs_score, breed_slug, photo_consent").eq("id", ticket.analysis_id).maybeSingle();
+    analysis = (a.data as LinkedAnalysis | null) ?? null;
+  }
+  return { ticket, messages: (m.data ?? []) as Message[], analysis };
+}
+
+/** Admins may set any status. */
+export async function adminSetStatus(ticketId: string, status: Status): Promise<void> {
+  const { error } = await db().from("tickets").update({ status }).eq("id", ticketId);
+  if (error) throw error;
+}
+
+/** Put the ticket's analysis at the front of the review queue; returns when it was sent. */
+export async function sendToReview(ticketId: string): Promise<string> {
+  const at = new Date().toISOString();
+  const { error } = await db().from("tickets").update({ sent_to_review_at: at }).eq("id", ticketId);
+  if (error) throw error;
+  return at;
+}
