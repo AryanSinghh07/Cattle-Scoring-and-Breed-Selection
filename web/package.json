@@ -12,7 +12,8 @@
     "test:db": "node tests/db.test.mjs",
     "test:push": "node --experimental-strip-types --no-warnings tests/push.test.mjs",
     "build:e2e": "node e2e/build.mjs",
-    "test:e2e": "npm run build:e2e && playwright test"
+    "test:e2e": "npm run build:e2e && playwright test",
+    "test:purge": "node --experimental-strip-types --no-warnings tests/purge.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
