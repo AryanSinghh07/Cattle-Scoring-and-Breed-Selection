@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, isPhone, signIn, test } from "./test";
 
-const PHOTO = path.join(__dirname, "..", "public", "images", "red-sindhi.jpg");
+const PHOTO = path.join(__dirname, "..", "public", "images", "example-cow.jpg");
 
 /** Upload the side photo, analyze, accept the points and reach the result. */
 async function analyzePhoto(page: import("@playwright/test").Page) {
