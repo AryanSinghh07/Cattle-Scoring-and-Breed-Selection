@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import { BellIcon } from "@/components/icons";
 import { PushToggle } from "@/components/push-toggle";
 import { ReminderForm } from "@/components/reminder-form";
-import { applyChange, groupReminders, ReminderItem } from "@/components/reminder-list";
+import { DoneHistory, DoneNotice, groupReminders, ReminderItem, useReminders } from "@/components/reminder-list";
 import type { Dictionary } from "@/i18n";
 import { api, type Animal } from "@/lib/api";
-import { listOpen, type Reminder } from "@/lib/reminders";
+import type { Reminder } from "@/lib/reminders";
 import { useSession } from "@/lib/session";
 
 type T = Dictionary["reminders"];
@@ -18,15 +18,15 @@ export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
   lang: string; t: T; ta: Ta; tp: Dictionary["push"]; appName: string; animalParam: string | null;
 }) {
   const { session, configured } = useSession();
-  const [list, setList] = useState<Reminder[] | null>(null);
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [adding, setAdding] = useState(!!animalParam);
-  const [error, setError] = useState(false);
+  const [template, setTemplate] = useState<Reminder | undefined>();
 
   const userId = session?.user.id;
+  const rem = useReminders(userId);
+  const { list, error } = rem;
   useEffect(() => {
     if (!userId) return;
-    listOpen().then(setList, () => { setList([]); setError(true); });
     api.listAnimals().then(setAnimals, () => undefined);
   }, [userId]);
 
@@ -37,7 +37,7 @@ export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
         <p className="mt-1 max-w-2xl text-[16px] text-muted">{t.intro}</p>
       </div>
       {session && !adding && (
-        <button type="button" onClick={() => setAdding(true)}
+        <button type="button" onClick={() => { setTemplate(undefined); setAdding(true); }}
           className="min-h-12 rounded-control bg-forest px-5 font-bold text-white hover:bg-forest-dark">+ {t.add}</button>
       )}
     </div>
@@ -62,8 +62,7 @@ export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
   const groups = list ? groupReminders(list) : null;
   const item = (r: Reminder) => (
     <ReminderItem key={r.id} r={r} lang={lang} t={t} ta={ta} animals={animals} appName={appName}
-      onChanged={(x) => setList((l) => applyChange(l ?? [], x))}
-      onRemoved={(id) => setList((l) => (l ?? []).filter((x) => x.id !== id))} />
+      onChanged={rem.changed} onDone={rem.onDone} onRemoved={rem.removed} />
   );
   const section = (title: string, items: Reminder[], tone = "") => items.length > 0 && (
     <section className="flex flex-col gap-3">
@@ -76,11 +75,15 @@ export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
     <div className="flex flex-col gap-6">
       {header}
       <PushToggle lang={lang} t={tp} />
+      {rem.done && !adding && (
+        <DoneNotice done={rem.done} lang={lang} t={t} onUndo={rem.undo} onClose={rem.dismiss}
+          onAddNext={() => { setTemplate(rem.done!.before); rem.dismiss(); setAdding(true); }} />
+      )}
       {adding && (
         <div className="md:max-w-2xl">
-          <ReminderForm t={t} ta={ta} animals={animals} defaultAnimal={animalParam}
+          <ReminderForm key={template?.id ?? "new"} t={t} ta={ta} animals={animals} defaultAnimal={animalParam} template={template}
             onCancel={() => setAdding(false)}
-            onSaved={(r) => { setAdding(false); setList((l) => applyChange(l ?? [], r)); }} />
+            onSaved={(r) => { setAdding(false); rem.changed(r); }} />
         </div>
       )}
       {error && <p role="alert" className="rounded-card bg-surface p-5 font-semibold text-thin">{t.errorGeneric}</p>}
@@ -99,7 +102,8 @@ export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
           {section(t.upcoming, groups.upcoming)}
         </>
       )}
-      <p className="rounded-2xl bg-[#e3ecf5] p-4 text-[14px] leading-relaxed text-[#1e4e79]">{t.pushSoon}</p>
+      {rem.log && <DoneHistory log={rem.log} lang={lang} t={t} ta={ta} animals={animals} />}
+      <p className="rounded-2xl bg-[#e3ecf5] p-4 text-[14px] leading-relaxed text-[#1e4e79]">{t.calendarTip}</p>
     </div>
   );
 }

@@ -17,9 +17,12 @@ const label = "flex flex-col gap-1.5 text-[15px] font-bold";
 
 export const animalLabel = (a: Animal, ta: Ta) => a.name || (a.tag_id ? ta.tag.replace("{tag}", a.tag_id) : ta.unnamed);
 
-/** Add or edit a reminder. `fixedAnimal` hides the animal choice (used on an animal's page). */
-export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAnimal, onSaved, onCancel }: {
-  t: T; ta: Ta; animals: Animal[]; reminder?: Reminder; fixedAnimal?: string; defaultAnimal?: string | null;
+/**
+ * Add or edit a reminder. `fixedAnimal` hides the animal choice (used on an animal's page).
+ * `template` pre-fills a new reminder from a done one ("Add the next one", #96).
+ */
+export function ReminderForm({ t, ta, animals, reminder, template, fixedAnimal, defaultAnimal, onSaved, onCancel }: {
+  t: T; ta: Ta; animals: Animal[]; reminder?: Reminder; template?: Reminder; fixedAnimal?: string; defaultAnimal?: string | null;
   onSaved: (r: Reminder) => void; onCancel: () => void;
 }) {
   const start = reminder ? new Date(reminder.due_at) : (() => {
@@ -28,17 +31,18 @@ export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAni
     d.setHours(7, 0, 0, 0);
     return d;
   })();
-  const [kind, setKind] = useState<Kind>(reminder?.kind ?? "feeding");
-  const [title, setTitle] = useState(reminder?.title ?? t.defaultTitles.feeding);
-  const [titleTouched, setTitleTouched] = useState(!!reminder);
-  const [animalId, setAnimalId] = useState(reminder?.animal_id ?? fixedAnimal ?? defaultAnimal ?? "");
+  const src = reminder ?? template;
+  const [kind, setKind] = useState<Kind>(src?.kind ?? "feeding");
+  const [title, setTitle] = useState(src?.title ?? t.defaultTitles.feeding);
+  const [titleTouched, setTitleTouched] = useState(!!src);
+  const [animalId, setAnimalId] = useState(src?.animal_id ?? fixedAnimal ?? defaultAnimal ?? "");
   const [date, setDate] = useState(localDate(start));
   const [time, setTime] = useState(localTime(start));
-  const [repeat, setRepeat] = useState<Repeat>(reminder?.repeat ?? "daily"); // a new reminder starts as daily feeding
-  const [repeatTouched, setRepeatTouched] = useState(!!reminder);
-  const [days, setDays] = useState(String(reminder?.repeat_days ?? 21));
-  const [alarm, setAlarm] = useState<number>(reminder?.alarm_minutes ?? 0);
-  const [notes, setNotes] = useState(reminder?.notes ?? "");
+  const [repeat, setRepeat] = useState<Repeat>(src?.repeat ?? "daily"); // a new reminder starts as daily feeding
+  const [repeatTouched, setRepeatTouched] = useState(!!src);
+  const [days, setDays] = useState(String(src?.repeat_days ?? 21));
+  const [alarm, setAlarm] = useState<number>(src?.alarm_minutes ?? 0);
+  const [notes, setNotes] = useState(src?.notes ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -37,6 +37,7 @@ export class FakeBackend {
     animals: [],
     analyses: [],
     reminders: [],
+    reminder_log: [],
     tickets: [],
     ticket_messages: [],
     push_subscriptions: [],
@@ -165,6 +166,28 @@ export class FakeBackend {
       return this.json(route, id);
     }
     if (fn === "save_push_subscription") return route.fulfill({ status: 204, headers: CORS });
+    if (fn === "complete_reminder") {
+      // same rules as supabase/migrations/20261204000000_reminder_log.sql
+      const r = this.tables.reminders.find((x) => x.id === args.p_id && !x.done_at);
+      if (!r) return this.json(route, { code: "P0002", message: "reminder not found or already done" }, 400);
+      const at = now();
+      const log = {
+        id: uuid(), owner_id: TEST_USER.id, reminder_id: r.id, animal_id: r.animal_id, kind: r.kind, title: r.title,
+        due_at: r.due_at, done_at: at, prev_last_done_at: r.last_done_at,
+      };
+      this.tables.reminder_log.push(log);
+      if (r.repeat === "none") Object.assign(r, { done_at: at, updated_at: at });
+      else Object.assign(r, { due_at: args.p_next_due, last_done_at: at, updated_at: at });
+      return this.json(route, { reminder: r, log_id: log.id });
+    }
+    if (fn === "undo_reminder_done") {
+      const log = this.tables.reminder_log.find((x) => x.id === args.p_log_id);
+      const r = log && this.tables.reminders.find((x) => x.id === log.reminder_id);
+      if (!log || !r) return this.json(route, { code: "P0002", message: "nothing to undo" }, 400);
+      Object.assign(r, { due_at: log.due_at, done_at: null, last_done_at: log.prev_last_done_at, updated_at: now() });
+      this.tables.reminder_log = this.tables.reminder_log.filter((x) => x !== log);
+      return this.json(route, r);
+    }
     return this.json(route, { message: `unknown function ${fn}` }, 404);
   }
 

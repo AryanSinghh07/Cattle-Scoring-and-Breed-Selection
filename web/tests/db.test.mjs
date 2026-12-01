@@ -203,6 +203,71 @@ const report = (ok, msg) => {
   report((await replies()).length === 0, "a reply is notified once");
 }
 
+// 4. Reminder history: complete, undo (#96)
+{
+  const db = await freshDb();
+  const A = "00000000-0000-4000-8000-00000000001a", B = "00000000-0000-4000-8000-00000000001b";
+  for (const [id, email] of [[A, "a@x"], [B, "b@x"]]) await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+
+  async function as(uid, sql, params = []) {
+    await db.exec(uid ? `set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`
+                      : `set role anon; select set_config('request.jwt.claim.sub', '', false);`);
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message, rows: [] };
+    } finally {
+      await db.exec("reset role;");
+    }
+  }
+  const reminder = async (repeat) => (await as(A,
+    "insert into public.reminders (kind, title, due_at, repeat) values ('feeding', 'Feed', '2026-12-01T07:00:00Z', $1) returning id", [repeat])).rows[0].id;
+  const row = async (id) => (await db.query("select due_at, done_at, last_done_at from public.reminders where id = $1", [id])).rows[0];
+  const logs = async (uid) => (await as(uid, "select * from public.reminder_log order by done_at")).rows;
+
+  // repeating reminder: moves to the next date and is logged
+  const daily = await reminder("daily");
+  report(!!(await as(A, "select public.complete_reminder($1, '2026-12-01T07:00:00Z')", [daily])).error, "the next date must be after the current one");
+  report(!!(await as(B, "select public.complete_reminder($1, '2026-12-02T07:00:00Z')", [daily])).error, "cannot tick off someone else's reminder");
+  report(!!(await as(null, "select public.complete_reminder($1, '2026-12-02T07:00:00Z')", [daily])).error, "visitors cannot tick off reminders");
+  const done1 = await as(A, "select public.complete_reminder($1, '2026-12-02T07:00:00Z') as res", [daily]);
+  const res1 = done1.rows[0]?.res;
+  let r = await row(daily);
+  report(!done1.error && res1?.log_id && new Date(r.due_at).toISOString() === "2026-12-02T07:00:00.000Z" && r.last_done_at && !r.done_at,
+    `a repeating reminder moves to its next date ${done1.error ?? ""}`);
+  let la = await logs(A);
+  report(la.length === 1 && new Date(la[0].due_at).toISOString() === "2026-12-01T07:00:00.000Z" && la[0].title === "Feed", "the done occurrence is logged");
+  report((await logs(B)).length === 0, "others cannot see the history");
+  report(!!(await as(B, "select public.undo_reminder_done($1)", [res1.log_id])).error, "others cannot undo");
+
+  const lastAfter1 = r.last_done_at;
+  await new Promise((ok) => setTimeout(ok, 20)); // so the second tick has a later now()
+  // a second tick, then undo: only the latest can be undone
+  const res2 = (await as(A, "select public.complete_reminder($1, '2026-12-03T07:00:00Z') as res", [daily])).rows[0]?.res;
+  report(!!(await as(A, "select public.undo_reminder_done($1)", [res1.log_id])).error, "only the latest tick can be undone");
+  const undo2 = await as(A, "select public.undo_reminder_done($1)", [res2.log_id]);
+  r = await row(daily);
+  report(!undo2.error && new Date(r.due_at).toISOString() === "2026-12-02T07:00:00.000Z" && (await logs(A)).length === 1,
+    `undo puts the reminder back and removes the log entry ${undo2.error ?? ""}`);
+  report(new Date(r.last_done_at).getTime() === new Date(lastAfter1).getTime(), "undo restores the previous 'last done'");
+
+  // one-off reminder: done, then undone
+  const once = await reminder("none");
+  const res3 = (await as(A, "select public.complete_reminder($1) as res", [once])).rows[0]?.res;
+  report(!!(await row(once)).done_at && res3?.reminder?.done_at, "a one-off reminder is marked done");
+  report(!!(await as(A, "select public.complete_reminder($1)", [once])).error, "a done reminder cannot be ticked again");
+  await as(A, "select public.undo_reminder_done($1)", [res3.log_id]);
+  report(!(await row(once)).done_at, "undo reopens a one-off reminder");
+
+  // deleting a reminder keeps its history
+  await as(A, "delete from public.reminders where id = $1", [daily]);
+  la = await logs(A);
+  report(la.length === 1 && la[0].reminder_id === null && la[0].title === "Feed", "history stays after the reminder is deleted");
+  report(!!(await as(A, "select public.undo_reminder_done($1)", [la[0].id])).error, "a deleted reminder cannot be undone");
+  report(!!(await as(B, "insert into public.reminder_log (owner_id, kind, title, due_at) values ($1, 'custom', 'x', now())", [A])).error,
+    "users cannot write history for someone else");
+}
+
 if (failed) {
   console.log(`${failed} database check(s) failed`);
   process.exit(1);

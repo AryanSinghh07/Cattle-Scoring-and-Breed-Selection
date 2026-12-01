@@ -55,12 +55,48 @@ test("add a reminder and mark it done", async ({ page, backend }) => {
   await page.getByRole("button", { name: "Other", exact: true }).click();
   await expect(page.getByLabel(/^Repeat/)).toHaveValue("none");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  const item = page.locator("li", { hasText: "E2E: check water trough" });
+  const item = page.locator("li", { hasText: "E2E: check water trough", has: page.getByRole("button", { name: "Mark done" }) });
   await expect(item).toBeVisible();
   expect(backend.tables.reminders).toHaveLength(1);
   await item.getByRole("button", { name: "Mark done" }).click();
   await expect(item).toHaveCount(0);
   expect(backend.tables.reminders[0].done_at).toBeTruthy();
+
+  // #96: a message confirms it, the history shows it, and Undo takes it back
+  const notice = page.getByRole("status").filter({ hasText: "Done: E2E: check water trough" });
+  await expect(notice).toContainText("This reminder is complete.");
+  const history = page.locator("section", { has: page.getByRole("heading", { name: /Done recently/ }) });
+  await expect(history.getByText("E2E: check water trough")).toBeVisible();
+  expect(backend.tables.reminder_log).toHaveLength(1);
+  await notice.getByRole("button", { name: "Undo" }).click();
+  await expect(item).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await expect(history).toHaveCount(0);
+  expect(backend.tables.reminders[0].done_at).toBeNull();
+  expect(backend.tables.reminder_log).toHaveLength(0);
+
+  // done again, then "Add the next one" opens the form filled in from it
+  await item.getByRole("button", { name: "Mark done" }).click();
+  await notice.getByRole("button", { name: "+ Add the next one" }).click();
+  await expect(page.getByRole("textbox", { name: "What" })).toHaveValue("E2E: check water trough");
+  await page.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("a repeating reminder moves to its next date and says so", async ({ page, backend }) => {
+  const due = new Date(Date.now() + 3_600_000);
+  backend.tables.reminders.push({
+    id: "00000000-0000-4000-8000-0000000000f1", owner_id: "00000000-0000-4000-8000-0000000000e2", animal_id: null,
+    kind: "feeding", title: "E2E: morning feed", notes: null, due_at: due.toISOString(), repeat: "daily", repeat_days: null,
+    alarm_minutes: 0, done_at: null, last_done_at: null,
+  });
+  await signIn(page, "/en/reminders");
+  const item = page.locator("li", { hasText: "E2E: morning feed", has: page.getByRole("button", { name: "Mark done" }) });
+  await item.getByRole("button", { name: "Mark done" }).click();
+  const notice = page.getByRole("status").filter({ hasText: "Done: E2E: morning feed" });
+  await expect(notice).toContainText("Next: "); // the exact day is checked on the data below
+  await expect(item).toContainText("Last done");
+  await expect(notice.getByRole("button", { name: "+ Add the next one" })).toHaveCount(0);
+  expect(new Date(String(backend.tables.reminders[0].due_at)).getTime()).toBe(due.getTime() + 86_400_000);
 });
 
 test("raise a question and see the team's reply", async ({ page, backend }) => {
