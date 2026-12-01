@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SITE_URL } from "@/lib/site";
 
 const LOCALES = ["en", "hi"];
 
@@ -14,10 +15,28 @@ function pickLocale(request: NextRequest): string {
   return hindiFirst?.startsWith("hi") ? "hi" : "en";
 }
 
-/** Redirect paths without a language prefix (e.g. "/" → "/hi"). */
+/**
+ * Tell search engines that /en/… and /hi/… are the same page in two
+ * languages, and which address is canonical (#79). Sent as an HTTP Link
+ * header, which works for every page without each page declaring it.
+ */
+export function languageLinks(lang: string, rest: string): string {
+  return [
+    `<${SITE_URL}/${lang}${rest}>; rel="canonical"`,
+    ...LOCALES.map((l) => `<${SITE_URL}/${l}${rest}>; rel="alternate"; hreflang="${l}"`),
+    `<${SITE_URL}/en${rest}>; rel="alternate"; hreflang="x-default"`,
+  ].join(", ");
+}
+
+/** Redirect paths without a language prefix (e.g. "/" → "/hi"); add language links to the others. */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
+  const lang = LOCALES.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  if (lang) {
+    const res = NextResponse.next();
+    res.headers.set("Link", languageLinks(lang, pathname.slice(lang.length + 1)));
+    return res;
+  }
   const url = request.nextUrl.clone();
   url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);

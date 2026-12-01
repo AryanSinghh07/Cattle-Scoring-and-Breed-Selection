@@ -70,3 +70,12 @@ test("robots.txt and sitemap.xml for search engines", async ({ request }) => {
   expect(xml).toContain('hreflang="hi"');
   expect(xml).not.toContain("/account");
 });
+
+test("pages declare their English/Hindi versions and canonical address", async ({ request }) => {
+  const res = await request.get("/hi/breeds/gir");
+  const link = res.headers()["link"] ?? "";
+  expect(link).toContain('<https://gopalanai.netlify.app/hi/breeds/gir>; rel="canonical"');
+  expect(link).toContain('<https://gopalanai.netlify.app/en/breeds/gir>; rel="alternate"; hreflang="en"');
+  expect(link).toContain('<https://gopalanai.netlify.app/hi/breeds/gir>; rel="alternate"; hreflang="hi"');
+  expect(link).toContain('hreflang="x-default"');
+});
