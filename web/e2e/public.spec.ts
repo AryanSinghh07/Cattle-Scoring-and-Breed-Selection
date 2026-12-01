@@ -91,3 +91,28 @@ test("buffalo breed photos with credits (#86)", async ({ page }) => {
   await expect(page.getByText("Photo: Gowandi, Flickr")).toBeVisible();
   await expect(page.getByRole("link", { name: "Public domain" })).toHaveAttribute("href", "https://creativecommons.org/publicdomain/mark/1.0/");
 });
+
+test("Install app button opens the browser's install dialog (#111)", async ({ page }) => {
+  await page.goto("/en");
+  await page.waitForLoadState("networkidle"); // the install listener is set up after hydration
+  const phone = isPhone(page);
+  // before the browser offers installing: phones get the menu tip (not the download arrow), computers nothing
+  const tip = page.getByText("open Chrome's ⋮ menu");
+  if (phone) await expect(tip).toBeVisible();
+  else await expect(tip).toHaveCount(0);
+
+  // Chrome's offer, as the browser would send it
+  await page.evaluate(() => {
+    const e = new Event("beforeinstallprompt") as Event & Record<string, unknown>;
+    e.prompt = async () => { (window as unknown as Record<string, unknown>).__prompted = true; };
+    e.userChoice = Promise.resolve({ outcome: "accepted" });
+    window.dispatchEvent(e);
+  });
+  const button = page.getByRole("button", { name: "Install app" });
+  await button.click();
+  expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).__prompted)).toBe(true);
+  await expect(button).toHaveCount(0); // installed: the home page hides it
+
+  const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(manifest).toMatchObject({ id: "/", scope: "/", start_url: "/", display: "standalone" });
+});
