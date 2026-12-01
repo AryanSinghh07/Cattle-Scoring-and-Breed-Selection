@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { CameraIcon, CheckIcon, CowIcon } from "@/components/icons";
 import type { Dictionary } from "@/i18n";
 import type { View } from "@/lib/api";
 import { MARKER_SIZES, type MarkerSize, type PreparedPhoto } from "@/lib/photos";
+import { LiveCamera, useCameraSupported } from "./live-camera";
 
 type T = Dictionary["analyze"];
 
@@ -15,9 +16,11 @@ export type CaptureState = {
   photos: Partial<Record<View, PreparedPhoto>>;
 };
 
-function PhotoSlot({ view, photo, label, note, hint, t, onPick, onRemove, large }: {
+function PhotoSlot({ view, photo, label, note, hint, t, onPick, onRemove, onCamera, large }: {
   view: View; photo?: PreparedPhoto; label: string; note: string; hint?: string; t: T; large?: boolean;
   onPick: (view: View, file: File) => void; onRemove: (view: View) => void;
+  /** open the live camera for this view (only when the browser supports it) */
+  onCamera?: (view: View) => void;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -37,8 +40,17 @@ function PhotoSlot({ view, photo, label, note, hint, t, onPick, onRemove, large 
     />
   );
 
+  const cameraButton = onCamera && (
+    <button type="button" onClick={() => onCamera(view)}
+      className={`flex items-center justify-center gap-2 rounded-xl border-2 border-forest bg-surface font-bold text-forest hover:bg-forest-soft ${large ? "min-h-12 px-4 text-[16px]" : "min-h-11 px-3 text-[14px]"}`}>
+      <CameraIcon size={large ? 22 : 18} />
+      {large ? t.liveCamera : t.liveCameraShort}
+    </button>
+  );
+
   if (!photo) {
     return (
+      <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
         className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-[#c9bc9f] bg-[#fbf8f2] text-center transition hover:border-forest hover:bg-forest-soft ${large ? "min-h-48 p-6" : "min-h-28 p-4"}`}
@@ -49,6 +61,8 @@ function PhotoSlot({ view, photo, label, note, hint, t, onPick, onRemove, large 
         <span className="text-[13px] text-muted">{note}</span>
         {hint && <span className="mt-1 text-[13px] text-muted">{hint}</span>}
       </label>
+      {cameraButton}
+      </div>
     );
   }
 
@@ -65,6 +79,12 @@ function PhotoSlot({ view, photo, label, note, hint, t, onPick, onRemove, large 
           {picker}
           {t.retake}
         </label>
+        {onCamera && (
+          <button type="button" onClick={() => onCamera(view)} aria-label={`${t.liveCameraShort}: ${label}`}
+            className="flex min-h-11 items-center rounded-xl border border-line px-3 text-forest">
+            <CameraIcon size={18} />
+          </button>
+        )}
         {view !== "side" && (
           <button type="button" onClick={() => onRemove(view)} className="min-h-11 rounded-xl px-2 text-[15px] font-semibold text-muted">
             {t.remove}
@@ -80,6 +100,11 @@ export function CaptureStep({ lang, t, state, busy, error, onChange, onPick, onR
   onChange: (s: Partial<CaptureState>) => void;
   onPick: (view: View, file: File) => void; onRemove: (view: View) => void; onAnalyze: () => void;
 }) {
+  const cameraOk = useCameraSupported();
+  const [cameraView, setCameraView] = useState<View | null>(null);
+  const onCamera = cameraOk ? setCameraView : undefined;
+  const viewLabel: Record<View, string> = { side: t.side, top: t.top, back: t.back };
+
   const choice = (active: boolean) =>
     `flex min-h-16 items-center justify-center gap-2.5 rounded-2xl border-2 text-[17px] font-bold transition ${
       active ? "border-forest bg-forest-soft text-forest-dark" : "border-line bg-surface text-ink hover:border-forest"
@@ -87,6 +112,11 @@ export function CaptureStep({ lang, t, state, busy, error, onChange, onPick, onR
 
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:gap-10">
+      {cameraView && (
+        <LiveCamera view={cameraView} label={viewLabel[cameraView]} t={t}
+          onClose={() => setCameraView(null)}
+          onCapture={(file) => { onPick(cameraView, file); setCameraView(null); }} />
+      )}
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-2.5">
           <h2 className="text-[17px] font-bold">{t.whichAnimal}</h2>
@@ -129,10 +159,10 @@ export function CaptureStep({ lang, t, state, busy, error, onChange, onPick, onR
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[17px] font-bold">{t.photos}</h2>
-        <PhotoSlot large view="side" photo={state.photos.side} label={t.side} note={t.required} hint={t.sideHint} t={t} onPick={onPick} onRemove={onRemove} />
+        <PhotoSlot large view="side" photo={state.photos.side} label={t.side} note={t.required} hint={t.sideHint} t={t} onPick={onPick} onRemove={onRemove} onCamera={onCamera} />
         <div className="grid grid-cols-2 gap-3">
-          <PhotoSlot view="top" photo={state.photos.top} label={t.top} note={t.optional} t={t} onPick={onPick} onRemove={onRemove} />
-          <PhotoSlot view="back" photo={state.photos.back} label={t.back} note={t.optional} t={t} onPick={onPick} onRemove={onRemove} />
+          <PhotoSlot view="top" photo={state.photos.top} label={t.top} note={t.optional} t={t} onPick={onPick} onRemove={onRemove} onCamera={onCamera} />
+          <PhotoSlot view="back" photo={state.photos.back} label={t.back} note={t.optional} t={t} onPick={onPick} onRemove={onRemove} onCamera={onCamera} />
         </div>
         <p className="text-[14px] text-muted">{t.extraHint}</p>
 
