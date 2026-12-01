@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { InstallApp } from "@/components/install-app";
 import { PushToggle } from "@/components/push-toggle";
 import type { Dictionary } from "@/i18n";
 import { api, type Animal } from "@/lib/api";
@@ -29,7 +30,7 @@ const label = "flex flex-col gap-1.5 text-[15px] font-bold";
 const card = "flex flex-col gap-4 rounded-card bg-surface p-5";
 const blank = (v: string | null) => (v && v.trim() ? v.trim() : null);
 
-export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionary["push"] }) {
+export function AccountView({ lang, t, tp, ti }: { lang: string; t: T; tp: Dictionary["push"]; ti: Dictionary["install"] }) {
   const router = useRouter();
   const { session } = useSession();
   const supabase = getSupabase();
@@ -181,6 +182,8 @@ export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionar
       </form>
 
       <SecuritySettings lang={lang} t={t} email={session.user.email ?? ""} />
+
+      <InstallApp t={ti} />
 
       <PushToggle lang={lang} t={tp} />
 

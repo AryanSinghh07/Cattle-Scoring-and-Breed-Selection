@@ -11,7 +11,7 @@ export default async function AccountPage({ params }: PageProps<"/[lang]/account
   return (
     <Narrow>
       <h1 className="text-2xl font-extrabold md:text-3xl">{t.account}</h1>
-      <AccountView lang={lang} t={t} tp={d.push} />
+      <AccountView lang={lang} t={t} tp={d.push} ti={d.install} />
     </Narrow>
   );
 }
