@@ -56,13 +56,56 @@ export async function remove(id: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Tick off: a one-off reminder is done; a repeating one moves to its next date after now. */
-export async function complete(r: Reminder): Promise<Reminder> {
+/** One "Mark done", kept as history (#96). */
+export type LogEntry = {
+  id: string;
+  reminder_id: string | null;
+  animal_id: string | null;
+  kind: Kind;
+  title: string;
+  due_at: string;
+  done_at: string;
+};
+
+/** What a tick-off did: the reminder before and after, and its history entry. */
+export type DoneResult = { before: Reminder; after: Reminder; entry: LogEntry };
+
+/**
+ * Tick off: a one-off reminder is done; a repeating one moves to its next date
+ * after now. The database logs the occurrence in the same step.
+ */
+export async function complete(r: Reminder): Promise<DoneResult> {
   const now = new Date();
-  if (r.repeat === "none") return update(r.id, { done_at: now.toISOString() } as Partial<ReminderInput>);
-  let next = nextDue(new Date(r.due_at), r.repeat, r.repeat_days);
-  while (next <= now) next = nextDue(next, r.repeat, r.repeat_days);
-  return update(r.id, { due_at: next.toISOString(), last_done_at: now.toISOString() } as Partial<ReminderInput>);
+  let next: Date | null = null;
+  if (r.repeat !== "none") {
+    next = nextDue(new Date(r.due_at), r.repeat, r.repeat_days);
+    while (next <= now) next = nextDue(next, r.repeat, r.repeat_days);
+  }
+  const { data, error } = await db().rpc("complete_reminder", { p_id: r.id, p_next_due: next?.toISOString() ?? null });
+  if (error) throw error;
+  const { reminder, log_id } = data as { reminder: Reminder; log_id: string };
+  const entry: LogEntry = {
+    id: log_id, reminder_id: r.id, animal_id: r.animal_id, kind: r.kind, title: r.title,
+    due_at: r.due_at, done_at: reminder.last_done_at ?? reminder.done_at ?? now.toISOString(),
+  };
+  return { before: r, after: reminder, entry };
+}
+
+/** Take back the latest tick of a reminder; returns the reminder as it was. */
+export async function undoDone(logId: string): Promise<Reminder> {
+  const { data, error } = await db().rpc("undo_reminder_done", { p_log_id: logId });
+  if (error) throw error;
+  return data as Reminder;
+}
+
+/** Latest done entries, newest first; optionally only one animal's. */
+export async function listDone(animalId?: string, limit = 20): Promise<LogEntry[]> {
+  let q = db().from("reminder_log").select("id, reminder_id, animal_id, kind, title, due_at, done_at")
+    .order("done_at", { ascending: false }).limit(limit);
+  if (animalId) q = q.eq("animal_id", animalId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as LogEntry[];
 }
 
 /** The next date of a repeating reminder (local calendar: monthly keeps the day, clamped to month end). */
