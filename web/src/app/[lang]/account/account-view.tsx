@@ -11,6 +11,7 @@ import { disablePush } from "@/lib/push";
 import { useSession } from "@/lib/session";
 import { PIN_RE, STATES, USERNAME_RE } from "@/lib/states";
 import { getSupabase } from "@/lib/supabase";
+import { SecuritySettings } from "./security";
 
 type T = Dictionary["auth"];
 type Profile = {
@@ -176,6 +177,8 @@ export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionar
         </label>
         {footer("address")}
       </form>
+
+      <SecuritySettings lang={lang} t={t} email={session.user.email ?? ""} />
 
       <PushToggle lang={lang} t={tp} />
 
