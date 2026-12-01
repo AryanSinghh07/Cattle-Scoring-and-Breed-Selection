@@ -10,6 +10,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { getDictionary, hasLocale, locales } from "@/i18n";
+import { SITE_URL } from "@/lib/site";
 import { SessionProvider } from "@/lib/session";
 
 const mukta = Mukta({
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   return {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: { languages: { en: "/en", hi: "/hi" } },
+    // Language alternates and the canonical address are sent per page by proxy.ts (#79).
+    metadataBase: new URL(SITE_URL),
   };
 }
 
