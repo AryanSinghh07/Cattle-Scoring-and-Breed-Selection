@@ -34,7 +34,7 @@ export function PurposeChip({ purpose, t }: { purpose: Purpose; t: T }) {
   return <span className={`rounded-full px-3 py-0.5 text-[13px] font-bold ${PURPOSE_STYLE[purpose]}`}>{label}</span>;
 }
 
-/** The breed photo, or a plain placeholder when no free-to-use photo exists. */
+/** The breed photo, or a plain placeholder when the breed has no photo yet. */
 export function BreedPhoto({ breed, lang, t, sizes, priority = false, className = "" }: {
   breed: BreedGuide; lang: string; t: T; sizes: string; priority?: boolean; className?: string;
 }) {

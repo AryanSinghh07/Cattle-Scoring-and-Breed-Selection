@@ -26,7 +26,7 @@ inside the test:
 Each test starts with its own empty fake database.
 
 The analyze answers in `e2e/fixtures/` are **real** responses from the local
-API for `public/images/red-sindhi.jpg`. If the API's response format changes,
+API for `public/images/example-cow.jpg`. If the API's response format changes,
 record them again:
 
 ```bash

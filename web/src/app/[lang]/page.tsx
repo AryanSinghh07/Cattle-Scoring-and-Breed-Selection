@@ -86,7 +86,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <span className="text-[12px] font-bold uppercase tracking-wide text-muted">{t.exampleLabel}</span>
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-muted">{t.exampleBcs}</span>
-              <span className="text-2xl font-extrabold">2.5 <span className="text-base text-thin">{t.exampleThin}</span></span>
+              <span className="text-2xl font-extrabold">2 <span className="text-base text-thin">{t.exampleThin}</span></span>
             </div>
             <div aria-hidden="true" className="relative mt-1 grid h-2 grid-cols-5 gap-0.5 overflow-hidden rounded-full">
               <span className="bg-[#c2410c]" /><span className="bg-check-dot" /><span className="bg-[#4d8b3f]" /><span className="bg-[#8fb36b]" /><span className="bg-[#a8a29e]" />

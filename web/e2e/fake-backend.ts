@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Page, Route } from "@playwright/test";
 
-// Real API answers for public/images/red-sindhi.jpg, recorded from the local API.
+// Real API answers for public/images/example-cow.jpg, recorded from the local API.
 const fixture = (name: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8"));
 const analyzeFixture = fixture("analyze.json");
 const recomputeFixture = fixture("recompute.json");
