@@ -1,17 +1,26 @@
 import Image from "next/image";
-import cowPhoto from "../../public/images/red-sindhi.jpg";
+import cowPhoto from "../../public/images/example-cow.jpg";
 
-// Real output of the v2 detector on this photo (percent of width/height; orange = "please check").
+/** "Sindhi 01.JPG" by Pavanaja, Wikimedia Commons, CC BY-SA 3.0 (resized to 1600 px). */
+const CREDIT = {
+  author: "Pavanaja",
+  page: "https://commons.wikimedia.org/wiki/File:Sindhi_01.JPG",
+  license: "CC BY-SA 3.0",
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+};
+
+// Real output of the detector on this photo (% of width/height; orange = "please check"). (#89)
 const POINTS = [
-  { x: 9.2, y: 23.2, check: false },
-  { x: 52.8, y: 17.2, check: false },
-  { x: 52.8, y: 61.5, check: false },
-  { x: 88.5, y: 85.2, check: false },
-  { x: 33.6, y: 77.2, check: true },
-  { x: 33.6, y: 92.8, check: false },
-  { x: 36.9, y: 31.6, check: true },
-  { x: 52.8, y: 53.0, check: true },
+  { x: 28, y: 44.4, check: true }, // nose
+  { x: 61.8, y: 19.9, check: false }, // back
+  { x: 61.8, y: 53.7, check: false }, // belly
+  { x: 89.5, y: 69, check: true }, // tail
+  { x: 52, y: 66.1, check: true }, // knee
+  { x: 52, y: 78.5, check: false }, // hoof
+  { x: 49.4, y: 30.4, check: false }, // rib_top_left
+  { x: 61.8, y: 47.1, check: false }, // rib_bottom_right
 ];
+const RIB_BOX = { left: 49.4, top: 30.4, width: 12.4, height: 16.7 };
 
 /** The example side photo with the detector's body points and rib box drawn on it. */
 export function ExamplePhoto({ alt, priority = false, sizes, className = "" }: {
@@ -20,7 +29,8 @@ export function ExamplePhoto({ alt, priority = false, sizes, className = "" }: {
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <Image src={cowPhoto} alt={alt} priority={priority} placeholder="blur" className="block h-auto w-full" sizes={sizes} />
-      <div aria-hidden="true" className="absolute left-[36.9%] top-[31.6%] h-[21.4%] w-[15.9%] rounded border-2 border-dashed border-check-dot" />
+      <div aria-hidden="true" className="absolute rounded border-2 border-dashed border-check-dot"
+        style={{ left: `${RIB_BOX.left}%`, top: `${RIB_BOX.top}%`, width: `${RIB_BOX.width}%`, height: `${RIB_BOX.height}%` }} />
       {POINTS.map((p, i) => (
         <span
           key={i}
@@ -29,6 +39,10 @@ export function ExamplePhoto({ alt, priority = false, sizes, className = "" }: {
           style={{ left: `${p.x}%`, top: `${p.y}%` }}
         />
       ))}
+      <a href={CREDIT.page} target="_blank" rel="noopener noreferrer"
+        className="absolute bottom-1.5 right-1.5 rounded bg-black/55 px-1.5 py-0.5 text-[11px] leading-tight text-white no-underline hover:bg-black/70">
+        Photo: {CREDIT.author} · {CREDIT.license}
+      </a>
     </div>
   );
 }
