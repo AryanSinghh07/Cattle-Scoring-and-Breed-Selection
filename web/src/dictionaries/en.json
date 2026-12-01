@@ -16,7 +16,8 @@
     "help": "Help",
     "breeds": "Breed guide",
     "animals": "My animals",
-    "feed": "Feeding"
+    "feed": "Feeding",
+    "newReply": "new reply"
   },
   "home": {
     "heroAlt": "Cattle standing in a field",
@@ -107,7 +108,8 @@
       "farmer": "Farmer",
       "reviewer": "Reviewer",
       "admin": "Admin"
-    }
+    },
+    "adminTickets": "Support questions (admin)"
   },
   "footer": {
     "tagline": "Body condition, breed, feeding and reminders for cattle and buffalo.",
@@ -799,5 +801,38 @@
     "asked": "Asked on {date}",
     "reportResult": "Report a problem with this result",
     "chars": "{n}/{max}"
+  },
+  "admin": {
+    "title": "Support questions",
+    "intro": "Questions from users. Reply, change the status, or send a wrong-score report to the review queue.",
+    "notAllowed": "This page is for admins only.",
+    "status": "Status",
+    "topic": "Topic",
+    "all": "All",
+    "search": "Search title or name",
+    "waiting": "{n} waiting for a reply",
+    "question": "Question",
+    "from": "From",
+    "lastActivity": "Last activity",
+    "unnamed": "No name",
+    "none": "No questions match.",
+    "back": "All questions",
+    "user": "User",
+    "team": "Team",
+    "replyAsTeam": "Reply as the Gopalan AI team",
+    "replyHint": "The user sees your reply in Help, with a \"New reply\" badge.",
+    "send": "Send reply",
+    "attached": "Attached result",
+    "noAttachment": "No result attached.",
+    "notReadable": "This result can't be opened here: its photos were not saved, so it can't go to the review queue.",
+    "bcs": "Body condition",
+    "breed": "Breed",
+    "savedOn": "Saved on",
+    "sendToReview": "Send to review queue",
+    "sentToReview": "Sent to the review queue on {date}. Reviewers see it first.",
+    "reviewHint": "Reviewers will see this result first.",
+    "errorSave": "Could not save. Please try again.",
+    "saved": "Saved",
+    "phone": "Phone"
   }
 }
