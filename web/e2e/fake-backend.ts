@@ -50,6 +50,9 @@ export class FakeBackend {
   calls: string[] = [];
   /** uploaded files: "<bucket>/<path>" (#99) */
   files: string[] = [];
+  /** password-reset emails asked for, and account changes (password/email) sent (#101) */
+  recoveries: string[] = [];
+  authUpdates: Row[] = [];
 
   constructor() {
     this.tables.animals.push({
@@ -67,6 +70,12 @@ export class FakeBackend {
 
   private json(route: Route, body: unknown, status = 200, headers: Record<string, string> = {}) {
     return route.fulfill({ status, headers: { ...CORS, "content-type": "application/json", ...headers }, body: body === undefined ? "" : JSON.stringify(body) });
+  }
+
+  /** The address part of the link in a password-reset email (Supabase's implicit flow). */
+  recoveryHash() {
+    const s = this.session();
+    return `#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=recovery`;
   }
 
   private session() {
@@ -94,7 +103,19 @@ export class FakeBackend {
       }
       return this.json(route, this.session());
     }
-    if (url.pathname === "/auth/v1/user") return this.json(route, this.session().user);
+    if (url.pathname === "/auth/v1/user") {
+      if (method === "PUT") {
+        const body = req.postDataJSON() ?? {};
+        this.authUpdates.push(body);
+        const user = this.session().user;
+        return this.json(route, body.email ? { ...user, new_email: body.email } : user);
+      }
+      return this.json(route, this.session().user);
+    }
+    if (url.pathname === "/auth/v1/recover") {
+      this.recoveries.push(String((req.postDataJSON() ?? {}).email));
+      return this.json(route, {});
+    }
     if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: CORS });
     if (url.pathname.startsWith("/auth/")) return this.json(route, {});
 

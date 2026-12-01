@@ -63,6 +63,7 @@ test("robots.txt and sitemap.xml for search engines", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap: https://gopalanai.netlify.app/sitemap.xml");
   expect(robots).toContain("Disallow: /*/account");
+  expect(robots).toContain("Disallow: /*/reset-password");
   const res = await request.get("/sitemap.xml");
   expect(res.headers()["content-type"]).toContain("xml");
   const xml = await res.text();

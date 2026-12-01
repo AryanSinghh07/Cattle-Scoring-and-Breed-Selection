@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Dictionary } from "@/i18n";
@@ -119,6 +120,9 @@ export function SignInForm({ lang, t }: { lang: string; t: T }) {
           </button>
         </span>
         {mode === "signUp" && <span id="password-hint" className="text-sm font-normal text-muted">{t.passwordHint}</span>}
+        {mode === "signIn" && (
+          <Link href={`/${lang}/forgot-password`} className="self-start text-[14px] font-bold text-forest">{t.forgot}</Link>
+        )}
       </label>
 
       {error && <p role="alert" className="rounded-xl bg-thin-soft px-3 py-2 text-[15px] text-thin">{error}</p>}

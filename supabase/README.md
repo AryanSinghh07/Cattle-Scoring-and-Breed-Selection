@@ -68,6 +68,23 @@ own folder, and reviewers/admins can read photos (which exist only with consent)
 
 Use `'reviewer'` instead of `'admin'` for people who should review results.
 
+## Sign-in emails (password reset, email change)
+
+The website uses Supabase Auth's own emails (#101):
+
+- **Forgot password:** *Reset Password* email. Its link opens
+  `/<lang>/reset-password`, where the user sets a new password.
+- **Change email:** *Change Email Address* email. With **Secure email change**
+  on (Authentication → Providers → Email; the default), Supabase sends a link to
+  **both** the old and the new address. The email changes only after both links
+  are opened.
+
+Both links must point back to the site, so **Authentication → URL
+Configuration → Redirect URLs** must include `https://gopalanai.netlify.app/**`
+(and `https://*--gopalanai.netlify.app/**` for deploy previews). The default
+email texts are fine. Supabase's built-in mail sender allows only a few emails
+per hour; set up custom SMTP before many people use it.
+
 ## Keys: what goes where
 
 | Key (Project Settings → API) | Where it may be used |
