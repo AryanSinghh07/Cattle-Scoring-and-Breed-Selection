@@ -486,7 +486,7 @@
     "loading": "Loading…",
     "forAnimal": "Reminders",
     "noneForAnimal": "No reminders for this animal yet.",
-    "pushSoon": "Phone notifications are coming soon. Until then, tap \"Add to calendar\" to get an alarm from your phone's calendar.",
+    "calendarTip": "Tip: \"Add to calendar\" also puts the reminder in your phone's calendar, with its own alarm.",
     "tomorrow": "Tomorrow"
   },
   "schedules": {
