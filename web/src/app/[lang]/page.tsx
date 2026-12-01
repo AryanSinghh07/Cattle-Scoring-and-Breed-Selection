@@ -17,11 +17,13 @@ import {
 } from "@/components/icons";
 import { getDictionary, hasLocale } from "@/i18n";
 import { ExamplePhoto } from "@/components/example-photo";
+import { InstallApp } from "@/components/install-app";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const t = (await getDictionary(lang)).home;
+  const dict = await getDictionary(lang);
+  const t = dict.home;
 
   const steps = [
     { title: t.step1Title, text: t.step1Text, Icon: CameraIcon },
@@ -77,6 +79,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </li>
             ))}
           </ul>
+          <InstallApp t={dict.install} compact />
         </div>
 
         <div className="relative order-1 md:order-2">
