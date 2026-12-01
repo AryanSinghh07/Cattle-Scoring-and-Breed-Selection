@@ -23,6 +23,8 @@ type Row = Record<string, unknown>;
 const now = () => new Date().toISOString();
 const uuid = () => crypto.randomUUID();
 const b64url = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+/** a 1x1 PNG, served for signed photo links */
+const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -46,6 +48,8 @@ export class FakeBackend {
   };
   /** every request the site made, for assertions */
   calls: string[] = [];
+  /** uploaded files: "<bucket>/<path>" (#99) */
+  files: string[] = [];
 
   constructor() {
     this.tables.animals.push({
@@ -93,6 +97,9 @@ export class FakeBackend {
     if (url.pathname === "/auth/v1/user") return this.json(route, this.session().user);
     if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: CORS });
     if (url.pathname.startsWith("/auth/")) return this.json(route, {});
+
+    // --- Storage (#99) ---
+    if (url.pathname.startsWith("/storage/v1/")) return this.storage(route, url.pathname.slice("/storage/v1".length), method);
 
     // --- PostgREST ---
     const m = url.pathname.match(/^\/rest\/v1\/(rpc\/)?([a-z_]+)$/);
@@ -151,8 +158,37 @@ export class FakeBackend {
 
   private defaults(table: string, r: Row): Row {
     const base = { id: uuid(), owner_id: TEST_USER.id, created_at: now(), updated_at: now(), ...r };
+    if (table === "ticket_messages") return { from_staff: false, attachments: [], ...base };
     if (table === "reminders") return { done_at: null, last_done_at: null, notes: null, alarm_minutes: 0, repeat_days: null, animal_id: null, ...base };
     return base;
+  }
+
+  private storage(route: Route, p: string, method: string) {
+    const body = () => route.request().postDataJSON() ?? {};
+    let m = p.match(/^\/object\/sign\/([^/]+)$/);
+    if (m && method === "POST") {
+      const bucket = m[1];
+      return this.json(route, (body().paths as string[]).map((path) => ({
+        path, error: this.files.includes(`${bucket}/${path}`) ? null : "not found",
+        signedURL: `/object/sign/${bucket}/${path}?token=e2e`,
+      })));
+    }
+    if (p.startsWith("/object/sign/") && method === "GET") {
+      return route.fulfill({ status: 200, headers: { ...CORS, "content-type": "image/png" }, body: Buffer.from(PNG_1PX, "base64") });
+    }
+    m = p.match(/^\/object\/([^/]+)\/(.+)$/);
+    if (m && method === "POST") {
+      const key = `${m[1]}/${decodeURIComponent(m[2])}`;
+      this.files.push(key);
+      return this.json(route, { Key: key, Id: uuid() });
+    }
+    m = p.match(/^\/object\/([^/]+)$/);
+    if (m && method === "DELETE") {
+      const gone = (body().prefixes as string[]).map((x) => `${m![1]}/${x}`);
+      this.files = this.files.filter((f) => !gone.includes(f));
+      return this.json(route, []);
+    }
+    return this.json(route, { message: `fake storage has no ${method} ${p}` }, 404);
   }
 
   private rpc(route: Route, fn: string, args: Row) {
@@ -162,7 +198,9 @@ export class FakeBackend {
         id, owner_id: TEST_USER.id, category: args.p_category, subject: String(args.p_subject).trim(), analysis_id: args.p_analysis_id ?? null,
         status: "open", user_unread: false, sent_to_review_at: null, last_message_at: now(), created_at: now(),
       });
-      this.tables.ticket_messages.push({ id: uuid(), ticket_id: id, from_staff: false, body: String(args.p_body).trim(), created_at: now() });
+      this.tables.ticket_messages.push({
+        id: uuid(), ticket_id: id, from_staff: false, body: String(args.p_body).trim(), attachments: args.p_attachments ?? [], created_at: now(),
+      });
       return this.json(route, id);
     }
     if (fn === "save_push_subscription") return route.fulfill({ status: 204, headers: CORS });
@@ -196,7 +234,7 @@ export class FakeBackend {
     const t = this.tables.tickets.find((x) => x.id === ticketId);
     if (!t) throw new Error("no such ticket");
     const at = now();
-    this.tables.ticket_messages.push({ id: uuid(), ticket_id: ticketId, from_staff: true, body, created_at: at });
+    this.tables.ticket_messages.push({ id: uuid(), ticket_id: ticketId, from_staff: true, body, attachments: [], created_at: at });
     Object.assign(t, { status: "answered", user_unread: true, last_message_at: at });
   }
 
