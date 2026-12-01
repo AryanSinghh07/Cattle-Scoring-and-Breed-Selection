@@ -51,6 +51,8 @@ begin
   if (select count(*) from public.feed_prices) <> 1 then raise exception 'FAIL: A should see own feed price'; end if;
   if (select count(*) from public.feed_plans) <> 1 then raise exception 'FAIL: A should see own feed plan'; end if;
   if (select count(*) from public.reminders) <> 1 then raise exception 'FAIL: A should see own reminder'; end if;
+  perform public.complete_reminder((select id from public.reminders limit 1));
+  if (select count(*) from public.reminder_log) <> 1 then raise exception 'FAIL: A should see own reminder history'; end if;
 
   begin
     insert into public.reminders (kind, title, due_at, repeat) values ('custom', 'x', now(), 'every_n_days');
@@ -103,6 +105,7 @@ begin
   if (select count(*) from public.feed_prices) <> 0 then raise exception 'FAIL: B can see A''s feed prices'; end if;
   if (select count(*) from public.feed_plans) <> 0 then raise exception 'FAIL: B can see A''s feed plans'; end if;
   if (select count(*) from public.reminders) <> 0 then raise exception 'FAIL: B can see A''s reminders'; end if;
+  if (select count(*) from public.reminder_log) <> 0 then raise exception 'FAIL: B can see A''s reminder history'; end if;
 
   begin
     insert into public.reminders (animal_id, kind, title, due_at)
