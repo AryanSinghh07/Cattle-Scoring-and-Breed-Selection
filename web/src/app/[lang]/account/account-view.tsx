@@ -11,6 +11,7 @@ import { disablePush } from "@/lib/push";
 import { useSession } from "@/lib/session";
 import { PIN_RE, STATES, USERNAME_RE } from "@/lib/states";
 import { getSupabase } from "@/lib/supabase";
+import { DeleteAccount } from "./delete-account";
 import { SecuritySettings } from "./security";
 
 type T = Dictionary["auth"];
@@ -34,9 +35,10 @@ export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionar
   const supabase = getSupabase();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [status, setStatus] = useState<Status>(null);
+  const [leaving, setLeaving] = useState(false); // deleting the account: it navigates itself
 
   useEffect(() => {
-    if (session === null) router.replace(`/${lang}/sign-in?next=/${lang}/account`);
+    if (session === null && !leaving) router.replace(`/${lang}/sign-in?next=/${lang}/account`);
     if (!session || !supabase) return;
     supabase
       .from("profiles")
@@ -44,7 +46,7 @@ export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionar
       .eq("id", session.user.id)
       .single()
       .then(({ data }) => data && setProfile(data as Profile));
-  }, [session, supabase, router, lang]);
+  }, [session, supabase, router, lang, leaving]);
 
   if (!session || !profile || !supabase) return <p className="text-muted">…</p>;
 
@@ -185,6 +187,8 @@ export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionar
       <button onClick={signOut} className="min-h-12 rounded-control border-2 border-line bg-surface text-base font-bold text-ink">
         {t.signOut}
       </button>
+
+      <DeleteAccount lang={lang} t={t} email={session.user.email ?? ""} onLeaving={() => setLeaving(true)} />
     </>
   );
 }

@@ -158,7 +158,21 @@
     "changeEmail": "Change email",
     "newEmail": "New email",
     "emailSame": "That's already your email.",
-    "emailSent": "We sent confirmation links to {old} and {new}. Your email changes after you open the links. Until then, keep signing in with {old}."
+    "emailSent": "We sent confirmation links to {old} and {new}. Your email changes after you open the links. Until then, keep signing in with {old}.",
+    "deleteTitle": "Delete my account",
+    "deleteIntro": "Deletes your account and everything in it: animals, photos, results, feed plans, reminders and questions. You have {days} days to change your mind.",
+    "deleteStart": "Delete my account…",
+    "deletePoint1": "You are signed out at once, and notifications stop.",
+    "deletePoint2": "For {days} days you can sign in again and choose \"Recover my account\". Nothing is lost.",
+    "deletePoint3": "After {days} days, your account and all its data are deleted for good.",
+    "deleteWord": "DELETE",
+    "deleteTypeWord": "Type {word} to confirm",
+    "deleteConfirm": "Delete my account",
+    "deleteCancel": "Keep my account",
+    "deletedNotice": "Your account will be deleted in 30 days. Changed your mind? Sign in before then and choose \"Recover my account\".",
+    "pausedTitle": "Your account is set to be deleted",
+    "pausedText": "You asked to delete your account. It will be deleted for good on {date}, with all your animals, photos and reminders. Until then you can get it back as it was.",
+    "recover": "Recover my account"
   },
   "footer": {
     "tagline": "Body condition, breed, feeding and reminders for cattle and buffalo.",
@@ -774,6 +788,10 @@
       {
         "q": "Who can see my photos?",
         "a": "Photos are saved only if you tick the box. They are stored in your own private folder, and only you and our reviewers can see them. They are never public."
+      },
+      {
+        "q": "How do I delete my account?",
+        "a": "Open Account and choose \"Delete my account\". Your account is paused for 30 days: sign in during that time and choose \"Recover my account\" to get everything back. After 30 days your animals, photos, results, reminders and questions are deleted for good."
       },
       {
         "q": "Where do the feeding numbers come from?",

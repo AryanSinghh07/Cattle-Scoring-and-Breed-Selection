@@ -12,6 +12,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { getDictionary, hasLocale, locales } from "@/i18n";
 import { SITE_URL } from "@/lib/site";
 import { SessionProvider } from "@/lib/session";
+import { DeletionGate } from "@/components/deletion-gate";
 
 const mukta = Mukta({
   subsets: ["latin", "devanagari"],
@@ -66,7 +67,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
             </div>
           </header>
 
-          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 pb-5 pt-1 md:px-8 md:pt-8">{children}</main>
+          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 pb-5 pt-1 md:px-8 md:pt-8"><DeletionGate lang={lang} t={t.auth}>{children}</DeletionGate></main>
 
           <SiteFooter lang={lang} t={t} />
           <div className="md:hidden print:hidden">

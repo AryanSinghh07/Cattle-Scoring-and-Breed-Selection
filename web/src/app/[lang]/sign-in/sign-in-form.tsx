@@ -86,6 +86,10 @@ export function SignInForm({ lang, t }: { lang: string; t: T }) {
   );
 
   return (
+    <>
+    {search.get("deleted") === "1" && (
+      <p role="status" className="rounded-card bg-forest-soft p-4 text-[15px] leading-relaxed text-forest-dark">{t.deletedNotice}</p>
+    )}
     <form onSubmit={submit} className="flex flex-col gap-4 rounded-card bg-surface p-5" noValidate>
       <div className="flex rounded-full bg-[#e9e1d1] p-[3px]" role="group">
         {tab("signIn", t.signInTab)}
@@ -136,5 +140,6 @@ export function SignInForm({ lang, t }: { lang: string; t: T }) {
       </button>
       <p className="text-sm text-muted">{t.phoneLater}</p>
     </form>
+    </>
   );
 }
