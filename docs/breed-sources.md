@@ -134,8 +134,8 @@ Chilika no free-licence photo that clearly shows the breed was found in #86
   being requested. A photo is removed if its owner refuses.
 - Chilika and Pandharpuri are only 360 px wide; they are kept at that size (not upscaled).
 
-The v1 photos (`src/assets/animals/`) have no known source or
-licence, so they are not used.
+The v1 photos (`src/assets/animals/` in the tag `v1.0.0`) have no known
+source or licence, so they are not used.
 
 Under CC BY-SA, the resized copies are shared under the same licence as the
 original.

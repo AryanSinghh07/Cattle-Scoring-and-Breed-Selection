@@ -2,7 +2,7 @@
 # uses its Next.js runtime automatically. The NEXT_PUBLIC_* settings come from
 # Netlify's environment variables: see docs/deploy-web.md.
 #
-# The v1 website (Vite, at the repository root) is kept in git as the tag v1.0.0.
+# The v1 website (Vite) was removed after the launch (#119); it is kept in git as the tag v1.0.0.
 
 [build]
   base = "web"
