@@ -108,13 +108,33 @@ credit with links to the file page and the licence.
 | Toda | [Toda Buffalo Female Ooty Jun26 OM5 0234.jpg](https://commons.wikimedia.org/wiki/File:Toda_Buffalo_Female_Ooty_Jun26_OM5_0234.jpg) | Timothy A. Gonsalves | CC BY-SA 4.0 |
 | Jafarabadi | [Jafarabadi buffalo in village.jpg](https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg) | संतोष गोरे | CC BY-SA 4.0 |
 
-Surti, Mehsana, Bhadawari, Nagpuri, Pandharpuri, Banni, Marathwadi and Chilika
-(all buffalo breeds) still have no free-licence photo that clearly shows the
-breed. Wikimedia Commons (including its categories) and Openverse (Flickr and
-others, commercial use and changes allowed) were searched in #86. Photos only
-labelled with a place (e.g. "water buffalo near Mehsana") were not used,
-because the breed can't be confirmed from them. Their pages show a plain
-placeholder. The v1 photos (`src/assets/animals/`) have no known source or
+### Photos without a Creative Commons licence (#92)
+
+For Surti, Mehsana, Bhadawari, Nagpuri, Pandharpuri, Banni, Marathwadi and
+Chilika no free-licence photo that clearly shows the breed was found in #86
+(Wikimedia Commons and Openverse). The owner chose these photos instead:
+
+| Breed | Original | Credit | Terms |
+|---|---|---|---|
+| Surti | [353d8.jpeg](https://cdn.creatures.com/fb8/6bd/1a6/353d8.jpeg) | Creatures (uploader not named), creatures.com | All rights reserved ([terms](https://www.creatures.com/terms)), permission being requested |
+| Mehsana | [mehsana_buffalo_bull.jpg](https://www.dairyknowledge.in/article/mehsana) | NDDB Dairy Knowledge Portal | Reproduced with acknowledgement ([copyright policy](https://www.dairyknowledge.in/article/website-policies)) |
+| Bhadawari | [image-6.png](https://pratapgarhpure.com/wp-content/uploads/2025/11/image-6.png) | Pratapgarh Pure, pratapgarhpure.com | All rights reserved ([terms](https://pratapgarhpure.com/terms-and-conditions/)), permission being requested |
+| Nagpuri | [Nagpuri-male.jpg](https://buffalopedianew.cirb.res.in/nagpuri/) | ICAR-CIRB, Hisar, Buffalopedia | Reproduced with acknowledgement ([copyright policy](https://cirb.res.in/copyright/)) |
+| Pandharpuri | [pandharpuri_buffalo.jpg](https://www.dairyknowledge.in/article/pandharpuri) | NDDB Dairy Knowledge Portal | Reproduced with acknowledgement ([copyright policy](https://www.dairyknowledge.in/article/website-policies)) |
+| Banni | [Banni-female.jpg](https://buffalopedianew.cirb.res.in/banni/) | ICAR-CIRB, Hisar, Buffalopedia | Reproduced with acknowledgement ([copyright policy](https://cirb.res.in/copyright/)) |
+| Marathwadi | [Marathwadi-female-1.jpg](https://buffalopedianew.cirb.res.in/marathawadi/) | ICAR-CIRB, Hisar, Buffalopedia | Reproduced with acknowledgement ([copyright policy](https://cirb.res.in/copyright/)) |
+| Chilika | [chilka.jpg](https://www.dairyknowledge.in/article/chilika) | NDDB Dairy Knowledge Portal | Reproduced with acknowledgement ([copyright policy](https://www.dairyknowledge.in/article/website-policies)) |
+
+- NDDB (https://www.dairyknowledge.in/article/website-policies) and ICAR-CIRB
+  (https://cirb.res.in/copyright/) say material "may be reproduced free of
+  charge" if "the source must be prominently acknowledged". Material marked as a
+  third party's copyright is excluded; none of these photos is marked. Their
+  disclaimers use stricter wording, so written permission is also being requested.
+- creatures.com and pratapgarhpure.com say "all rights reserved". Permission is
+  being requested. A photo is removed if its owner refuses.
+- Chilika and Pandharpuri are only 360 px wide; they are kept at that size (not upscaled).
+
+The v1 photos (`src/assets/animals/`) have no known source or
 licence, so they are not used.
 
 Under CC BY-SA, the resized copies are shared under the same licence as the
