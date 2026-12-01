@@ -1,7 +1,7 @@
 // Supabase Edge Function: send phone notifications (web push) for due
 // reminders and unread support replies (#34 part 3).
 //
-// Supabase Cron calls it every few minutes (see docs/push-setup.md). It runs
+// Supabase Cron calls it every minute (see docs/push-setup.md). It runs
 // inside Supabase, so the service-role key it uses (SUPABASE_SERVICE_ROLE_KEY,
 // provided by Supabase) never leaves the project.
 //
@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             JSON.stringify(payload),
-            { TTL: 60 * 60 * 12, topic: payload.tag.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) },
+            // "high" urgency: Android delivers it at once instead of holding it while the phone is idle (#115)
+            { TTL: 60 * 60 * 12, urgency: "high", topic: payload.tag.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) },
           );
           anyDelivered = true;
           delivered.add(s.id);
