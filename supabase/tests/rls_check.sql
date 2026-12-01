@@ -254,6 +254,26 @@ begin
   end if;
 end $$;
 
+-- ---- Push subscriptions (#34): private; sending functions are server-only -----
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000a1", "role": "authenticated"}', true);
+insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://push.example.invalid/rls-check', 'k', 'a');
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000b1", "role": "authenticated"}', true);
+
+do $$
+begin
+  if (select count(*) from public.push_subscriptions) <> 0 then raise exception 'FAIL: B can see A''s push subscriptions'; end if;
+  begin
+    perform * from public.push_due_reminders();
+    raise exception 'FAIL: signed-in users can list everyone''s due reminders';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.push_unread_replies();
+    raise exception 'FAIL: signed-in users can list everyone''s unread replies';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 -- ---- Anonymous visitors see nothing ------------------------------------------
 reset role;
 set local role anon;

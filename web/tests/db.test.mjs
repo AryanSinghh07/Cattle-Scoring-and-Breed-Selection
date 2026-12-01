@@ -16,6 +16,8 @@ async function freshDb() {
   const db = new PGlite();
   await db.exec(`
     create role anon nologin; create role authenticated nologin;
+    -- Supabase's server role (Edge Functions): bypasses row-level security
+    create role service_role nologin bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key, email text, phone text, aud text, role text,
                              raw_user_meta_data jsonb default '{}'::jsonb);
@@ -28,10 +30,10 @@ async function freshDb() {
     create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text, owner uuid);
     alter table storage.objects enable row level security;
     create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
-    grant usage on schema public, auth, storage to anon, authenticated;
+    grant usage on schema public, auth, storage to anon, authenticated, service_role;
     grant execute on function auth.uid() to anon, authenticated;
     -- Supabase grants table/function access to the API roles by default; row-level security decides the rest
-    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant all on functions to anon, authenticated;
   `);
   const dir = path.join(root, "migrations");
@@ -138,6 +140,67 @@ const report = (ok, msg) => {
   report(await works(ADM, "update public.tickets set sent_to_review_at = now() where id = $1", [t2]), "admin can send a ticket's analysis to review");
   report(await firstInQueue() === reported, "after sending: the reported analysis is first in the queue");
   report(await fails(A, "update public.tickets set sent_to_review_at = null where id = $1", [t2]), "owner cannot undo the review flag");
+}
+
+// 3. Phone notifications (#34 part 3)
+{
+  const db = await freshDb();
+  const A = "00000000-0000-4000-8000-00000000001a", B = "00000000-0000-4000-8000-00000000001b", ADM = "00000000-0000-4000-8000-0000000001ad";
+  for (const [id, email] of [[A, "a@x"], [B, "b@x"], [ADM, "admin@x"]]) await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+  await db.query("update public.profiles set role = 'admin' where id = $1", [ADM]);
+  async function as(role, uid, sql, params = []) {
+    await db.exec(`set role ${role}; select set_config('request.jwt.claim.sub', '${uid ?? ""}', false);`);
+    try { return { rows: (await db.query(sql, params)).rows }; }
+    catch (e) { return { error: e.message, rows: [] }; }
+    finally { await db.exec("reset role;"); }
+  }
+  const sub = (owner, n) => db.query(
+    "insert into public.push_subscriptions (owner_id, endpoint, p256dh, auth) values ($1, $2, 'k', 'a')", [owner, `https://push.example/${n}`]);
+
+  // A: a reminder due now; B: a reminder due now but no subscription; A: one due tomorrow; A: one 2 days overdue
+  const rem = async (owner, title, dueSql, alarm = 0) => (await db.query(
+    `insert into public.reminders (owner_id, kind, title, due_at, alarm_minutes) values ($1, 'custom', $2, ${dueSql}, $3) returning id`, [owner, title, alarm])).rows[0].id;
+  const dueNow = await rem(A, "due now", "now() - interval '1 minute'");
+  await rem(B, "no subscription", "now() - interval '1 minute'");
+  await rem(A, "tomorrow", "now() + interval '1 day'");
+  await rem(A, "old", "now() - interval '2 days'");
+  const alarmEarly = await rem(A, "alarm 2h early", "now() + interval '1 hour'", 120);
+  await sub(A, 1);
+
+  const due = async () => (await as("service_role", null, "select id, title from public.push_due_reminders()")).rows;
+  const ids = (await due()).map((r) => r.id).sort();
+  report(JSON.stringify(ids) === JSON.stringify([dueNow, alarmEarly].sort()), "server finds reminders whose alarm time has come (only for users with a subscription)");
+  await db.query("update public.reminders set notified_due_at = due_at where id = $1", [dueNow]);
+  report(!(await due()).some((r) => r.id === dueNow), "a reminder is notified once per due date");
+  await db.query("update public.reminders set due_at = now() - interval '30 seconds' where id = $1", [dueNow]);
+  report((await due()).some((r) => r.id === dueNow), "a new due date (repeating reminder) is notified again");
+
+  for (const [role, uid, who] of [["authenticated", A, "signed-in users"], ["anon", null, "visitors"]]) {
+    report(!!(await as(role, uid, "select * from public.push_due_reminders()")).error, `${who} cannot list due reminders`);
+    report(!!(await as(role, uid, "select * from public.push_unread_replies()")).error, `${who} cannot list unread replies`);
+  }
+
+  // subscriptions are private
+  report((await as("authenticated", B, "select * from public.push_subscriptions")).rows.length === 0, "users cannot see others' subscriptions");
+  report(!!(await as("authenticated", B, "insert into public.push_subscriptions (owner_id, endpoint, p256dh, auth) values ($1, 'https://push.example/x', 'k', 'a')", [A])).error, "users cannot add a subscription for someone else");
+  report(!!(await as("authenticated", A, "insert into public.push_subscriptions (endpoint, p256dh, auth) values ('http://insecure', 'k', 'a')")).error, "only https push endpoints are accepted");
+  report(!(await as("authenticated", A, "insert into public.push_subscriptions (endpoint, p256dh, auth, lang) values ('https://push.example/2', 'k', 'a', 'hi')")).error, "users can add their own subscription");
+
+  // a shared phone: B takes over the browser subscription A made
+  await as("authenticated", A, "select public.save_push_subscription('https://push.example/shared', 'k1', 'a1', 'en')");
+  const took = await as("authenticated", B, "select public.save_push_subscription('https://push.example/shared', 'k2', 'a2', 'hi')");
+  const owner = (await db.query("select owner_id, lang from public.push_subscriptions where endpoint = 'https://push.example/shared'")).rows;
+  report(!took.error && owner.length === 1 && owner[0].owner_id === B && owner[0].lang === "hi", "a shared device's subscription moves to the signed-in user");
+  report(!!(await as("anon", null, "select public.save_push_subscription('https://push.example/anon', 'k', 'a')")).error, "visitors cannot save a subscription");
+
+  // staff reply -> one notification
+  const tid = (await as("authenticated", A, "select public.create_ticket('other', 'Push test', 'hello') as id")).rows[0].id;
+  const replies = async () => (await as("service_role", null, "select id from public.push_unread_replies()")).rows.map((r) => r.id);
+  report((await replies()).length === 0, "no notification before the team replies");
+  await as("authenticated", ADM, "insert into public.ticket_messages (ticket_id, body) values ($1, 'reply')", [tid]);
+  report(JSON.stringify(await replies()) === JSON.stringify([tid]), "a team reply is picked up for a notification");
+  await db.query("update public.tickets set reply_notified_at = now() where id = $1", [tid]);
+  report((await replies()).length === 0, "a reply is notified once");
 }
 
 if (failed) {

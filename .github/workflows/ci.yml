@@ -63,6 +63,9 @@ jobs:
       - name: Database rules (migrations + security self-check in PGlite)
         run: npm run test:db
 
+      - name: Push notification texts
+        run: npm run test:push
+
       - name: Reminder schedule checks
         run: npm run test:schedules
 

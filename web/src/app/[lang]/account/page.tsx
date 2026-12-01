@@ -6,11 +6,12 @@ import { AccountView } from "./account-view";
 export default async function AccountPage({ params }: PageProps<"/[lang]/account">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const t = (await getDictionary(lang)).auth;
+  const d = await getDictionary(lang);
+  const t = d.auth;
   return (
     <Narrow>
       <h1 className="text-2xl font-extrabold md:text-3xl">{t.account}</h1>
-      <AccountView lang={lang} t={t} />
+      <AccountView lang={lang} t={t} tp={d.push} />
     </Narrow>
   );
 }
