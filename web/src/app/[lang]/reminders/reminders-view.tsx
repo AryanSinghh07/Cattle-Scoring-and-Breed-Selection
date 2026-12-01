@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BellIcon } from "@/components/icons";
+import { PushToggle } from "@/components/push-toggle";
 import { ReminderForm } from "@/components/reminder-form";
 import { applyChange, groupReminders, ReminderItem } from "@/components/reminder-list";
 import type { Dictionary } from "@/i18n";
@@ -13,8 +14,8 @@ import { useSession } from "@/lib/session";
 type T = Dictionary["reminders"];
 type Ta = Dictionary["animals"];
 
-export function RemindersView({ lang, t, ta, appName, animalParam }: {
-  lang: string; t: T; ta: Ta; appName: string; animalParam: string | null;
+export function RemindersView({ lang, t, ta, tp, appName, animalParam }: {
+  lang: string; t: T; ta: Ta; tp: Dictionary["push"]; appName: string; animalParam: string | null;
 }) {
   const { session, configured } = useSession();
   const [list, setList] = useState<Reminder[] | null>(null);
@@ -74,6 +75,7 @@ export function RemindersView({ lang, t, ta, appName, animalParam }: {
   return (
     <div className="flex flex-col gap-6">
       {header}
+      <PushToggle lang={lang} t={tp} />
       {adding && (
         <div className="md:max-w-2xl">
           <ReminderForm t={t} ta={ta} animals={animals} defaultAnimal={animalParam}

@@ -18,7 +18,7 @@ async function Reminders({ params, searchParams }: Pick<PageProps<"/[lang]/remin
   const animal = (await searchParams).animal;
   const dict = await getDictionary(lang);
   return (
-    <RemindersView lang={lang} t={dict.reminders} ta={dict.animals} appName={dict.common.appName}
+    <RemindersView lang={lang} t={dict.reminders} ta={dict.animals} tp={dict.push} appName={dict.common.appName}
       animalParam={typeof animal === "string" ? animal : null} />
   );
 }

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PushToggle } from "@/components/push-toggle";
 import type { Dictionary } from "@/i18n";
+import { disablePush } from "@/lib/push";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
 
@@ -13,7 +15,7 @@ type Profile = { full_name: string | null; phone: string | null; language: strin
 const input =
   "min-h-12 w-full rounded-control border-2 border-line bg-surface px-3 text-base text-ink focus:border-forest focus:outline-none";
 
-export function AccountView({ lang, t }: { lang: string; t: T }) {
+export function AccountView({ lang, t, tp }: { lang: string; t: T; tp: Dictionary["push"] }) {
   const router = useRouter();
   const { session } = useSession();
   const supabase = getSupabase();
@@ -49,6 +51,8 @@ export function AccountView({ lang, t }: { lang: string; t: T }) {
   }
 
   async function signOut() {
+    // stop this device's notifications for this account before signing out
+    await disablePush().catch(() => undefined);
     await supabase?.auth.signOut();
     router.replace(`/${lang}`);
   }
@@ -98,6 +102,8 @@ export function AccountView({ lang, t }: { lang: string; t: T }) {
           {status === "saved" ? t.saved : status === "saving" ? t.working : t.save}
         </button>
       </form>
+
+      <PushToggle lang={lang} t={tp} />
 
       <button onClick={signOut} className="min-h-12 rounded-control border-2 border-line bg-surface text-base font-bold text-ink">
         {t.signOut}

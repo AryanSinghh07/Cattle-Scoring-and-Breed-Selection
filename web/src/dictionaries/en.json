@@ -880,5 +880,17 @@
     "back": "Back",
     "cattle": "Cattle",
     "buffalo": "Buffalo"
+  },
+  "push": {
+    "title": "Phone notifications",
+    "on": "On for this device. You'll get reminders and replies from our team, even when the app is closed.",
+    "off": "Get a notification on this device when a reminder is due or our team replies.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "working": "Please wait…",
+    "denied": "Notifications are blocked for this site. Allow them in your browser's site settings, then reload the page.",
+    "unsupported": "This browser can't show notifications.",
+    "ios": "On iPhone, first add Gopalan AI to your Home Screen (Share → Add to Home Screen), then open it from there.",
+    "error": "Could not change notifications. Please try again."
   }
 }
