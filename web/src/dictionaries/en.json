@@ -627,7 +627,8 @@
     "page": "NDDB handbook, p. {page}",
     "vaccineReminders": "Set vaccination reminders",
     "source": "All advice is from the NDDB (2024) Handbook of Good Dairy Husbandry Practices. Medicines and doses are left out on purpose: only a vet should decide them.",
-    "sourceLink": "Read the handbook (PDF)"
+    "sourceLink": "Read the handbook (PDF)",
+    "countOne": "1 problem"
   },
   "guide": {
     "title": "Photo guide",

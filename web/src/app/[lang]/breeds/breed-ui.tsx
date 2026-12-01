@@ -42,7 +42,8 @@ export function BreedPhoto({ breed, lang, t, sizes, priority = false, className 
   return (
     <div className={`relative aspect-3/2 overflow-hidden bg-[#ddd3bf] ${className}`}>
       {breed.photo ? (
-        <Image src={photoSrc(breed.slug)} alt={name} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={photoSrc(breed.slug)} alt={name} fill sizes={sizes} className="object-cover"
+          {...(priority ? { preload: true, loading: "eager" as const, fetchPriority: "high" as const } : {})} />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-2 bg-linear-to-br from-soil-soft to-[#e9dfcc] p-4 text-center text-soil">
           <CowIcon size={44} />

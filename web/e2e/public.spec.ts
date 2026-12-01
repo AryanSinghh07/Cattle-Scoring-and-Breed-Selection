@@ -30,7 +30,7 @@ test("health help: search and open a condition", async ({ page }) => {
   await page.goto("/en/health");
   await expect(page.getByRole("link", { name: "Call 1962" })).toHaveAttribute("href", "tel:1962");
   await page.getByRole("searchbox").fill("udder");
-  await expect(page.getByText("1 problems")).toBeVisible();
+  await expect(page.getByText("1 problem", { exact: true })).toBeVisible(); // #68: singular
   await page.getByRole("heading", { name: "Mastitis (udder infection)" }).click();
   await expect(page.getByText("Throw away the milk for at least 4 days")).toBeVisible();
 });
@@ -57,4 +57,25 @@ test("an unknown page shows not found", async ({ page, errors }) => {
   const res = await page.goto("/en/no-such-page");
   expect(res?.status()).toBe(404);
   errors.length = 0; // the browser logs the 404 itself; that's expected here
+});
+
+test("robots.txt and sitemap.xml for search engines", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Sitemap: https://gopalanai.netlify.app/sitemap.xml");
+  expect(robots).toContain("Disallow: /*/account");
+  const res = await request.get("/sitemap.xml");
+  expect(res.headers()["content-type"]).toContain("xml");
+  const xml = await res.text();
+  for (const url of ["/en/breeds/gir", "/hi/breeds/gir", "/en/health", "/hi/faq"]) expect(xml).toContain(`https://gopalanai.netlify.app${url}</loc>`);
+  expect(xml).toContain('hreflang="hi"');
+  expect(xml).not.toContain("/account");
+});
+
+test("pages declare their English/Hindi versions and canonical address", async ({ request }) => {
+  const res = await request.get("/hi/breeds/gir");
+  const link = res.headers()["link"] ?? "";
+  expect(link).toContain('<https://gopalanai.netlify.app/hi/breeds/gir>; rel="canonical"');
+  expect(link).toContain('<https://gopalanai.netlify.app/en/breeds/gir>; rel="alternate"; hreflang="en"');
+  expect(link).toContain('<https://gopalanai.netlify.app/hi/breeds/gir>; rel="alternate"; hreflang="hi"');
+  expect(link).toContain('hreflang="x-default"');
 });

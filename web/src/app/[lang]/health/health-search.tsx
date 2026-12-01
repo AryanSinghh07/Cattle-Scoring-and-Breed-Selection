@@ -70,7 +70,7 @@ export function HealthSearch({ lang, t }: { lang: Lang; t: T }) {
       <section className="flex flex-col gap-4" aria-labelledby="problems">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="problems" className="text-2xl font-extrabold">{t.conditionsTitle}</h2>
-          <span className="text-[14px] text-muted" aria-live="polite">{t.count.replace("{n}", String(shown.length))}</span>
+          <span className="text-[14px] text-muted" aria-live="polite">{shown.length === 1 ? t.countOne : t.count.replace("{n}", String(shown.length))}</span>
         </div>
         <label className="flex flex-col gap-1">
           <span className="sr-only">{t.searchLabel}</span>
