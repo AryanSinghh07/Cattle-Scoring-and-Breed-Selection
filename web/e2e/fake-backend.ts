@@ -230,6 +230,16 @@ export class FakeBackend {
       return this.json(route, id);
     }
     if (fn === "save_push_subscription") return route.fulfill({ status: 204, headers: CORS });
+    // #102: same as supabase/migrations/20261207000000_account_deletion.sql (asking again keeps the first date)
+    if (fn === "request_account_deletion") {
+      const me = this.tables.profiles[0];
+      me.deletion_requested_at ??= now();
+      return this.json(route, me.deletion_requested_at);
+    }
+    if (fn === "cancel_account_deletion") {
+      this.tables.profiles[0].deletion_requested_at = null;
+      return route.fulfill({ status: 204, headers: CORS });
+    }
     if (fn === "complete_reminder") {
       // same rules as supabase/migrations/20261204000000_reminder_log.sql
       const r = this.tables.reminders.find((x) => x.id === args.p_id && !x.done_at);
@@ -278,6 +288,8 @@ export class FakeBackend {
     if (path === "/analyze" && method === "POST") return this.json(route, analyzeFixture);
     if (path === "/recompute" && method === "POST") return this.json(route, recomputeFixture);
     if (path === "/animals" && method === "GET") return this.json(route, this.tables.animals);
+    // the user's recent analyses, newest first (api/app/records.py)
+    if (path === "/analyses" && method === "GET") return this.json(route, [...this.tables.analyses].reverse());
     if (path === "/analyses" && method === "POST") {
       // multipart: the "data" field holds the JSON
       const raw = req.postData() ?? "";

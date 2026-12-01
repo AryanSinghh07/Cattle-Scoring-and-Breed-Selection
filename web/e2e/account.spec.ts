@@ -229,6 +229,41 @@ test("account: change password and email (#101)", async ({ page, backend, errors
   expect(backend.authUpdates.at(-1)).toMatchObject({ email: "new-farmer@e2e.test" });
 });
 
+test("delete account, then recover it within 30 days (#102)", async ({ page, backend, errors }) => {
+  await signIn(page, "/en/account");
+  const zone = page.locator("section", { has: page.getByRole("heading", { name: "Delete my account" }) });
+  await zone.getByRole("button", { name: "Delete my account…" }).click();
+  await zone.getByLabel("Current password").fill("e2e-password");
+  await zone.getByLabel("Type DELETE to confirm").fill("delet");
+  await zone.getByRole("button", { name: "Delete my account" }).click();
+  await expect(zone.getByRole("alert")).toContainText("Type DELETE");
+  await zone.getByLabel("Type DELETE to confirm").fill("delete");
+  await zone.getByLabel("Current password").fill("wrong");
+  await zone.getByRole("button", { name: "Delete my account" }).click();
+  await expect(zone.getByRole("alert")).toContainText("current password is wrong");
+  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("400"))); // the refused password check
+  expect(backend.tables.profiles[0].deletion_requested_at).toBeFalsy();
+
+  await zone.getByLabel("Current password").fill("e2e-password");
+  await zone.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page).toHaveURL(/\/en\/sign-in\?deleted=1$/);
+  await expect(page.getByText("Your account will be deleted in 30 days.")).toBeVisible();
+  expect(backend.tables.profiles[0].deletion_requested_at).toBeTruthy();
+  expect(backend.calls.some((c) => c.startsWith("POST /auth/v1/logout"))).toBe(true);
+
+  // signing in again shows only the recovery screen, on every page
+  await signIn(page, "/en/animals");
+  const gate = page.getByRole("alertdialog");
+  await expect(gate.getByRole("heading", { name: "Your account is set to be deleted" })).toBeVisible();
+  const day = new Date(Date.now() + 30 * 86_400_000);
+  await expect(gate).toContainText(new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" }).format(day));
+  await expect(page.getByRole("heading", { name: "My animals" })).toHaveCount(0);
+  await gate.getByRole("button", { name: "Recover my account" }).click();
+  await expect(gate).toHaveCount(0);
+  await expect(page.getByText("Gauri")).toBeVisible();
+  expect(backend.tables.profiles[0].deletion_requested_at).toBeNull();
+});
+
 test("help pages need an account", async ({ page }) => {
   await page.goto("/en/help/new");
   await expect(page).toHaveURL(/\/en\/sign-in\?next=/);
