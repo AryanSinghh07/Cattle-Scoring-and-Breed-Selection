@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale, locales } from "@/i18n";
-import { AdminGate } from "./admin-gate";
+import { RoleGate } from "@/components/role-gate";
 import { AdminTickets } from "./admin-tickets";
 
 export function generateStaticParams() {
@@ -15,8 +15,8 @@ export default async function AdminTicketsPage({ params }: PageProps<"/[lang]/ad
   if (!hasLocale(lang)) notFound();
   const d = await getDictionary(lang);
   return (
-    <AdminGate lang={lang} next={`/${lang}/admin/tickets`} loading={d.tickets.loading} notAllowed={d.admin.notAllowed}>
+    <RoleGate allow={["admin"]} lang={lang} next={`/${lang}/admin/tickets`} loading={d.tickets.loading} notAllowed={d.admin.notAllowed}>
       <AdminTickets lang={lang} t={d.admin} tt={d.tickets} />
-    </AdminGate>
+    </RoleGate>
   );
 }

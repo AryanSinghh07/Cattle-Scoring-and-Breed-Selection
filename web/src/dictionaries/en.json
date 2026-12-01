@@ -109,7 +109,8 @@
       "reviewer": "Reviewer",
       "admin": "Admin"
     },
-    "adminTickets": "Support questions (admin)"
+    "adminTickets": "Support questions (admin)",
+    "reviewLink": "Review results"
   },
   "footer": {
     "tagline": "Body condition, breed, feeding and reminders for cattle and buffalo.",
@@ -834,6 +835,50 @@
     "errorSave": "Could not save. Please try again.",
     "saved": "Saved",
     "phone": "Phone",
-    "noPhotos": "Its photos were not saved, so it can't go to the review queue."
+    "noPhotos": "Its photos were not saved, so it can't go to the review queue.",
+    "openInReview": "Open in the review screen"
+  },
+  "review": {
+    "title": "Review results",
+    "intro": "Check the model's body condition score and breed. Your answers become training labels for a better model.",
+    "notAllowed": "This page is for reviewers and admins.",
+    "waiting": "{n} waiting",
+    "empty": "Nothing is waiting for review. Thank you!",
+    "loading": "Loading…",
+    "error": "Could not load. Please try again.",
+    "errorService": "The analysis service isn't reachable. Check the connection and try again.",
+    "analysedOn": "Analysed on {date}",
+    "modelSays": "The model says",
+    "modelBcs": "Body condition",
+    "modelBreed": "Breed",
+    "sure": "{pct}% sure",
+    "unsure": "The model was unsure",
+    "noValue": "–",
+    "legend": "Points placed by the model and checked by the farmer. The dashed box is the rib area.",
+    "noPhotos": "No photos for this result.",
+    "confirm": "Confirm: score and breed are right",
+    "correctTitle": "Or correct it",
+    "yourBcs": "Body condition (1–5, steps of 0.25)",
+    "yourBreed": "Breed",
+    "notes": "Notes (optional)",
+    "notesHint": "For example: rib area hidden by a rope",
+    "saveCorrection": "Save correction",
+    "skip": "Skip for now",
+    "saving": "Saving…",
+    "savedNext": "Saved. Showing the next result.",
+    "errorSave": "Could not save. Please try again.",
+    "mustChange": "Change the score or the breed to save a correction.",
+    "reviewedBefore": "You already reviewed this: {decision}. Saving again updates your review.",
+    "confirmed": "confirmed",
+    "corrected": "corrected",
+    "exportTitle": "Download labels",
+    "exportHint": "Reviewers get their own reviews; admins get everyone's.",
+    "jsonl": "JSONL",
+    "csv": "CSV",
+    "side": "Side",
+    "top": "Top",
+    "back": "Back",
+    "cattle": "Cattle",
+    "buffalo": "Buffalo"
   }
 }
