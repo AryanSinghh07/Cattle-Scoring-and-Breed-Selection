@@ -171,6 +171,9 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
                   <p className="text-[14px] text-muted">{t.reviewHint}</p>
                 </>
               )}
+              {analysis.photo_consent && (
+                <Link href={`/${lang}/review?item=${analysis.id}`} className="font-bold text-forest">{t.openInReview}</Link>
+              )}
             </>
           )}
         </section>
