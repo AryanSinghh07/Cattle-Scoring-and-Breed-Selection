@@ -1,303 +1,274 @@
 <div align="center">
 
-<img src="src/assets/gopalan-logo.png" alt="Gopalan AI logo" width="110" />
+<img src="web/public/brand/gopalan-logo.png" alt="Gopalan AI logo" width="110" />
 
 # Gopalan AI
 
-## Cattle Scoring &amp; Breed Selection
+### Body condition, breed, feeding and care for cattle and buffalo, from one phone photo 📷🐄
 
-### Score your cattle, pick the right breed, and check its health — from a single photo. 📷✨
+Free, bilingual (English + हिन्दी) and built for Indian farmers and the **Rashtriya Gokul Mission** 🇮🇳
 
-Smart, AI-powered livestock evaluation for Indian farmers.
-Built to support the **Rashtriya Gokul Mission** 🇮🇳
+[![CI](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/actions/workflows/ci.yml/badge.svg)](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-2f5d3a)](LICENSE)
+[![Website](https://img.shields.io/badge/website-gopalanai.netlify.app-2f5d3a?logo=netlify&logoColor=white)](https://gopalanai.netlify.app/)
 
-<br/>
+**🔗 [gopalanai.netlify.app](https://gopalanai.netlify.app/)**
 
-### 🔗 [**Live Website → gopalanai.netlify.app**](https://gopalanai.netlify.app/)
-
-</div>
-
-> [!NOTE]
-> ### 🎉 Version 3 is live
->
-> The website is now the **new v3 app** ([`web/`](web)): photo analysis with a live camera guide,
-> body condition and breed, my animals and history, a feed calculator, reminders with phone
-> notifications, a breed guide, health help and support, in **English and Hindi**. It runs on the
-> v2 AI pipeline and API ([`ml/`](ml), [`api/`](api)) and the Supabase database ([`supabase/`](supabase)).
-> The old v1 website is kept as the git tag `v1.0.0`. Deployment: [docs/deploy-web.md](docs/deploy-web.md).
-
----
-
-## 📖 Overview
-
-**Gopalan AI** is a web platform for **Cattle Scoring &amp; Breed Selection** — helping farmers evaluate
-their cattle and buffalo using nothing more than a smartphone photo. By placing a printed **ArUco marker**
-next to the animal, the AI can measure it in real-world units, score its **body condition**,
-identify its **breed**, and point the farmer to relevant **health guidance** — all in one place.
-
-<div align="center">
-<img src="src/assets/animals/cattle.jpg" alt="Cattle" width="45%" />
-<img src="src/assets/animals/water-buffalo.jpg" alt="Buffalo" width="45%" />
 </div>
 
 ---
 
-## ❗ The Problem
+## Contents
 
-Evaluating livestock the traditional way is **slow, manual, and inconsistent**:
-
-- **Human error & bias** — body condition scoring depends on who is looking, so two people give two answers.
-- **No standard tool** — farmers in rural areas rarely have access to trained classifiers or vets.
-- **Hard to measure** — accurate body measurements normally need physical tools and expertise.
-- **Missed health issues** — problems are often caught late, hurting the animal and the farmer's income.
-
-For a national programme like the **Rashtriya Gokul Mission** — which depends on identifying elite
-breeding stock and conserving indigenous breeds — inconsistent, subjective data is a real obstacle.
-
----
-
-## 💡 Our Solution
-
-Turn any smartphone into an objective evaluation tool using **computer vision + an ArUco marker for scale**.
-
-<div align="center">
-<img src="src/assets/animals/aruco-marker.jpg" alt="ArUco marker" width="30%" />
-&nbsp;&nbsp;
-<img src="src/assets/animals/measure-points.jpg" alt="Body measurement points" width="45%" />
-</div>
-
-- The **ArUco marker** is a printed black-and-white square of known size. Placed beside the animal, it
-  lets the AI convert pixels into real centimetres — so measurements are accurate.
-- The AI then **detects the animal**, **measures its body**, and produces a **standardized, objective
-  body condition score** plus a **breed identification** — removing human bias.
+- [What it does](#-what-it-does)
+- [Screenshots](#-screenshots)
+- [Versions compared: v1 → v2 → v3 → v4](#-versions-compared)
+- [How it works](#-how-it-works)
+- [Architecture and tech stack](#-architecture-and-tech-stack)
+- [Repository layout](#-repository-layout)
+- [Run it locally](#-run-it-locally)
+- [Tests and quality checks](#-tests-and-quality-checks)
+- [Data sources](#-data-sources)
+- [Image credits and licences](#-image-credits-and-licences)
+- [Licence](#-licence)
 
 ---
 
-## ⚙️ How It Works
+## ✨ What it does
 
-<div align="center">
-<img src="src/assets/animals/upload-interface.jpg" alt="Upload interface" width="70%" />
-</div>
-
-| Step | Action |
-|:---:|---|
-| **1** | 📷 **Take a photo** — a clear, side-on photo of your cow or buffalo in good light. |
-| **2** | 🎯 **Add the ArUco marker** — place the printed marker beside the animal for real-world scale. |
-| **3** | ⚡ **Upload & analyze** — the AI detects the animal and measures its body. |
-| **4** | 📊 **Get your results** — breed, body measurements, and a clear body condition score. |
-
-<div align="center">
-<img src="src/assets/animals/score.png" alt="Scoring result" width="60%" />
-</div>
-
----
-
-## 🆕 What's new in v2
-
-Version 2 rebuilds the "brain" behind the website. The goal is a **semi-automatic** scoring system: the AI does
-the measuring and scoring, and a human reviewer checks it. This replaces today's fully manual body
-condition scoring in programmes like the Rashtriya Gokul Mission.
-
-| Part | What it does | Docs |
+| | Feature | |
 |---|---|---|
-| 🧠 **ML** | Finds the cow or buffalo in a photo, outlines it and **places the body points automatically** (no more clicking 12 points by hand). Reads the ArUco marker for centimetres. Computes a **BCS v2 score (beta)**. | [`ml/README.md`](ml/README.md) |
-| 🐄 **Breed model** | Recognises **16 Indian breeds** (8 cattle, 8 buffalo), or answers "unsure" with its top 3 guesses | [Model on Hugging Face](https://huggingface.co/thearyansingh/cattle-breed-classifier) |
-| ⚙️ **API** | FastAPI service: analyse photos, recalculate when the user drags a point, save animals and history, reviewer queue, training-data export | [`api/README.md`](api/README.md) |
-| 🗄️ **Database** | Supabase: accounts, animals, analyses, reviews and private photo storage, with security rules enforced by the database | [`supabase/README.md`](supabase/README.md) |
-| ✅ **CI** | Every change is checked automatically: website lint and build, plus the ML and API test suites | [Workflow](.github/workflows/ci.yml) |
+| 📷 | **Photo analysis with a live camera guide** | Take a side photo (top and back optional) with the camera's on-screen frame. The AI finds the animal and places its body points; you can drag any point that's off. |
+| 📏 | **Body condition score** (1–5, beta) | Scored from body shape; centimetre measurements when a printed ArUco marker is in the photo. Farmer view and expert view. |
+| 🐄 | **Breed recognition** | 16 Indian breeds (8 cattle, 8 buffalo); says "unsure" and shows its top guesses instead of a wrong answer. |
+| 📒 | **My animals and history** | Save results to each animal and see body condition over time (sign-in needed). |
+| 🌾 | **Feeding plan** | A least-cost daily ration from your own feeds and prices that meets energy and protein needs (Kearl 1982, NDDB feed tables). |
+| ⏰ | **Reminders and phone notifications** | Feeding, vaccination, deworming, breeding, body-condition checks; schedules from the NDDB handbook; "Add to calendar" and push notifications. |
+| 📚 | **Breed guide** | 28 Indian cattle and buffalo breeds with facts from NDDB/NBAGR, photos and a milk comparison. |
+| 🩺 | **Health help** | 18 common problems with signs, first steps and prevention from the NDDB handbook; emergency "call 1962" button. |
+| 💬 | **Help and support** | FAQ, and questions to the team with replies and a "new reply" badge. |
+| ✅ | **Human review** | Reviewers confirm or correct the AI's score and breed; corrections become training labels. |
 
-**Key results**
+Everything is in **English and Hindi**, works on phones (installable as an app) and PCs, and the BCS score is clearly marked **beta**: a guide, not a vet's diagnosis.
 
-| | |
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/readme/v3-points.jpg" width="230" alt="Check the body points the AI placed" /><br/><sub>Check the points (drag any that are off)</sub></td>
+    <td align="center"><img src="docs/images/readme/v3-result.jpg" width="230" alt="Result: body condition and breed" /><br/><sub>Result: body condition and breed</sub></td>
+    <td align="center"><img src="docs/images/readme/v3-reminders.jpg" width="230" alt="Reminders with phone notifications" /><br/><sub>Reminders and notifications</sub></td>
+    <td align="center"><img src="docs/images/readme/v3-health-hi.jpg" width="230" alt="Health help in Hindi" /><br/><sub>Health help (हिन्दी)</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/readme/v3-breeds.jpg" width="420" alt="Breed guide" /><br/><sub>Breed guide</sub></td>
+    <td align="center"><img src="docs/images/readme/v3-breed-gir.jpg" width="420" alt="A breed page" /><br/><sub>A breed page (Gir)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/images/readme/v3-feed.jpg" width="420" alt="Feeding plan" /><br/><sub>Feeding plan</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots of the v3 site. The animal photos in them are credited in <a href="#-image-credits-and-licences">Image credits</a>; the analysis screenshots use the Gir photo by Pavanaja (CC BY-SA 3.0).</sub>
+
+---
+
+## 🔁 Versions compared
+
+<table>
+  <tr>
+    <th width="25%">v1 · 2025</th>
+    <th width="25%">v2 · Nov 2026</th>
+    <th width="25%">v3 · Dec 2026</th>
+    <th width="25%">v4 · planned</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/readme/v1-analyze.jpg" alt="v1 website" /></td>
+    <td><img src="docs/images/readme/v2-api-docs.jpg" alt="v2 API" /></td>
+    <td><img src="docs/images/readme/v3-breeds.jpg" alt="v3 website" /></td>
+    <td align="center">🐕 🐈 🐄 🐃<br/><b>More animals</b><br/><sub>coming in the future</sub></td>
+  </tr>
+  <tr>
+    <td>The first website</td>
+    <td>The AI, API and database behind it</td>
+    <td>The new website on top of v2</td>
+    <td>Beyond cattle and buffalo</td>
+  </tr>
+</table>
+
+| | v1 | v2 | v3 | v4 (planned) |
+|---|---|---|---|---|
+| **What it is** | Website (Vite + React) | AI pipeline, API, database; v1 site stays live | New website (Next.js, installable app) on the v2 AI | v3 + more animals |
+| **Animals** | Cattle, buffalo | Cattle, buffalo | Cattle, buffalo | **+ dogs, cats** and more |
+| **Photo analysis** | Embedded Gradio analyzer; body points clicked by hand | **Automatic** body points (Mask R-CNN), ArUco marker for cm | Camera with **live framing guide**, draggable points, live re-score | Per-species detection and guides |
+| **Body condition score** | Original analyzer (8 scoring bugs found and fixed in v2) | **BCS v2** (1–5, 0.25 steps, beta) | BCS v2 with farmer/expert views and **human review** | Species-specific scales; learned model from reviewer labels |
+| **Breed** | Breed info pages | **16-breed model** (72% exact, 90% top-3, "unsure" option) | Same model, breed choice in results, **28-breed guide** | Breeds of the new animals |
+| **Accounts and history** | — | Database, private photo storage, security rules | Sign-in, my animals, history chart, saved results | ✓ |
+| **Feeding** | — | — | **Feed calculator** (least-cost ration) | Per-species feeding |
+| **Reminders** | — | — | 6 types, NDDB schedules, calendar file, **push notifications** | ✓ |
+| **Health and guides** | Health pages (unsourced), photo guide | — | **Sourced** health help (NDDB 2024), photo guide, FAQ | Health guides for new animals |
+| **Languages** | English | — | **English + Hindi** | ✓ (more languages possible) |
+| **Support and review** | — | Review API | **Tickets**, admin screen, **reviewer screen** | ✓ |
+| **Quality checks** | Lint + build | + ML and API tests | + database-rule tests, **browser tests on phone and PC**, scheduled live-site check | ✓ |
+| **Hosting** | Netlify | API on Modal, Supabase | Netlify + Modal + Supabase, **₹0** | ✓ |
+
+**v4 (future):** the same photo-first app for **more animals, such as dogs and cats**: detecting each species, species-specific body condition scoring and breeds, and matching guides, feeding and reminders. The v1 website is kept in git history (tag `v1.0.0` at the v3 launch).
+
+---
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+  A[📷 Side photo<br/>+ optional top/back<br/>+ printed marker] --> B[Find the animal<br/>Mask R-CNN]
+  B --> C[Body points<br/>nose, back, belly, legs, rib area]
+  C --> D[Farmer checks /<br/>drags points]
+  D --> E[Measurements<br/>cm from ArUco marker]
+  E --> F[Body condition<br/>score 1–5 beta]
+  A --> G[Breed model<br/>ConvNeXt-Tiny, 16 breeds]
+  F --> H[(Saved result<br/>with consent)]
+  G --> H
+  H --> I[👩‍⚕️ Reviewer confirms<br/>or corrects]
+  I --> J[Training labels<br/>for a better model]
+```
+
+The AI does the measuring; a person checks it. Photos are stored **only with the user's consent**, and the database itself makes sure users see only their own data.
+
+---
+
+## 🏗️ Architecture and tech stack
+
+```mermaid
+flowchart LR
+  U[📱 Phone / 💻 PC<br/>browser] --> W[Website<br/>Next.js on Netlify]
+  W -->|photos| API[API<br/>FastAPI on Modal]
+  W -->|sign-in, data| SB[(Supabase<br/>Postgres + Auth + Storage<br/>row-level security)]
+  API --> SB
+  API --> M[AI models<br/>Mask R-CNN · ConvNeXt ONNX]
+  SB --> EF[Edge Function send-push<br/>+ Cron every 5 min]
+  EF -->|web push| U
+```
+
+| Part | Technology |
 |---|---|
-| Animal found in test photos (cattle and buffalo) | **48 / 48** |
-| Head/tail direction correct on side-view photos | **32 / 32** |
-| Breed: exact / correct breed in top 3 (508 unseen photos) | **72% / 90%** (cattle 83%, buffalo 62%) |
-| Breed with "unsure" option | answers 79% of photos, **81.5% correct** |
-| Old analyzer's BCS bugs fixed | **8 / 8** |
-| Analysis time (CPU) / re-score after dragging a point | ~2.5 s / ~2 ms |
-
-**Privacy by design:** trying an analysis needs no account. Photos are stored **only with the user's
-consent**, with GPS and other hidden photo data removed. Users can only ever see their own data.
-
-**Honest limits:** the BCS score is **beta**. It's calibrated on photo measurements, not yet on
-expert-scored animals. Reviewer corrections collected by the system are meant to train a learned BCS model
-later. The breed model was trained on web photos, and the buffalo folders of the source data are noisy.
+| Website | **Next.js 16** (App Router), React 19, TypeScript, Tailwind CSS 4, PWA, English/Hindi dictionaries |
+| API | **FastAPI** (Python 3.12), hosted on **Modal** from a Docker image on GitHub Container Registry |
+| AI | PyTorch/torchvision **Mask R-CNN**, OpenCV **ArUco**, breed model **ConvNeXt-Tiny** (timm, trained on Kaggle) exported to **ONNX** and published on [Hugging Face](https://huggingface.co/thearyansingh/cattle-breed-classifier) |
+| Feeding | Linear programming with **SciPy HiGHS** |
+| Data | **Supabase**: Postgres with row-level security, Auth, private Storage, an Edge Function and Cron for push notifications |
+| Quality | GitHub Actions, **Playwright**, **PGlite**, pytest, ESLint |
 
 ---
 
-## ✨ Features
+## 📁 Repository layout
 
-- 🧠 **AI Body Condition Scoring** — consistent scores from photos (v2: automatic body points, 1–5 in 0.25 steps, beta).
-- 📏 **Real-world Measurement** — ArUco-marker sizing: body length, depth, leg length, rump and hip width.
-- 🐄 **Breed Guide** — detailed profiles of 8 cattle and 8 buffalo indigenous breeds.
-- 🩺 **Health & Disease Support** — symptoms, causes, treatment, prevention, and emergency steps.
-- 📸 **Photography Guide** — how to capture analysis-ready photos with an ArUco marker.
-- ❓ **Help & FAQ** — plain-language answers for farmers.
-- 📱 **Mobile-first & fast** — designed for real field conditions and low-end phones.
-
----
-
-## 🌍 Impact
-
-- **Standardization** — removes observer bias so every animal is scored the same way.
-- **Accessibility** — puts expert-level evaluation in any farmer's hand, anywhere.
-- **Better breeding** — reliable data helps identify strong breeding animals, supporting the
-  Rashtriya Gokul Mission's genetic-improvement goals.
-- **Healthier herds** — early health guidance means fewer preventable losses and stronger livelihoods.
+```
+web/            # v3 website (Next.js): app, components, dictionaries, e2e tests
+api/            # FastAPI service (analysis, records, review, feed calculator), Modal deploy
+ml/             # AI: detection, body points, measurements, BCS, breed model training
+supabase/       # database migrations, security self-check, Edge Function (send-push)
+docs/           # sources (breeds, health, feed, reminders), setup and deploy guides
+.github/        # CI, API image build, scheduled live-site check
+src/ …          # v1 website (Vite), kept until the launch; history in tag v1.0.0
+```
 
 ---
 
-## 🐮 Breeds Covered
-
-**Cattle:** Gir · Sahiwal · Ongole · Hallikar · Rathi · Red Sindhi · Kankrej · Malnad Gidda
-**Buffalo:** Murrah · Nili-Ravi · Surti · Jafarabadi · Mehsana · Bhadawari · Toda · Nagpuri
-
-<div align="center">
-<img src="src/assets/animals/gir.jpg" alt="Gir" width="30%" />
-<img src="src/assets/animals/sahiwal.jpg" alt="Sahiwal" width="30%" />
-<img src="src/assets/animals/murrah-buffalo.jpg" alt="Murrah" width="30%" />
-</div>
-
----
-
-## 🛠️ Tech Stack
-
-**Website (v1, live)**
-- **[Vite](https://vitejs.dev/)** + **[React 18](https://react.dev/)** + **TypeScript**
-- **[Tailwind CSS](https://tailwindcss.com/)** with **[shadcn/ui](https://ui.shadcn.com/)** components
-- **[React Router](https://reactrouter.com/)** with route-level code splitting
-- Scroll-reveal & count-up animations, fully responsive
-- Analyze page embeds the original **Hugging Face Gradio** analyzer (to be replaced by the v2 API)
-
-**AI and backend (v2)**
-- **Python 3.12**, **PyTorch / torchvision** (Mask R-CNN), **OpenCV** (ArUco), **ONNX Runtime**
-- Breed model: **ConvNeXt-Tiny** fine-tuned with **timm** on Kaggle GPUs
-- **FastAPI** + **Supabase** (Postgres, Auth, Storage) with row-level security
-- **GitHub Actions** CI; models published on **Hugging Face**
-
----
-
-## 🗺️ Pages
-
-| Route | Page |
-|---|---|
-| `/` | Home — problem, solution, how it works, features |
-| `/analyze` | Upload a photo and run the AI analysis |
-| `/animal-guide` | Breed encyclopedia (clickable breed cards) |
-| `/breeds/:slug` | Individual breed detail pages |
-| `/medical-support` | Health checker — pick animal, find condition, get guidance |
-| `/guide` | Step-by-step photography guide |
-| `/help` | FAQ & help |
-| `/about` | Mission, vision, values, and feedback form |
-
----
-
-## 🚀 Getting Started
+## 🚀 Run it locally
 
 ```bash
-# Install dependencies
-npm install
+# Website (needs Node 22)
+cd web && npm install && npm run dev        # http://localhost:3000
+# copy web/.env.example values into web/.env.local (Supabase URL + publishable key, API URL)
 
-# Start the development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview the production build
-npm run preview
+# API (Python 3.12)
+cd api && pip install -r requirements.txt   # see api/README.md for models and .env
+uvicorn app.main:app --reload               # http://127.0.0.1:8000/docs
 ```
 
-**Run the v2 API locally** (Python 3.12):
-
-```bash
-cd ml && python -m venv .venv && .venv\Scripts\activate   # macOS/Linux: source .venv/bin/activate
-pip install -r ../api/requirements.txt
-cd ../api && uvicorn app.main:app --port 8000             # then open http://127.0.0.1:8000/docs
-```
-
-Full setup (models, Supabase, settings) is in [`api/README.md`](api/README.md).
-
-### ✅ Automatic checks
-
-Every pull request and every push to `main` runs the [CI workflow](.github/workflows/ci.yml) on GitHub Actions:
-
-| Job | What it checks |
-|---|---|
-| Website | `npm ci`, `npm run lint`, `npm run build` |
-| ML | Python 3.12, installs `ml/requirements-train.txt`, runs the `ml/` test suite |
-| API | Python 3.12, installs `api/requirements.txt`, runs the `api/` test suite (stand-in models, fake Supabase) |
-
-A green ✓ on the pull request means all checks passed. The ML tools are described in [`ml/README.md`](ml/README.md), the API in [`api/README.md`](api/README.md).
+More detail: [web](web/README.md) · [api](api/README.md) · [ml](ml/README.md) · [supabase](supabase/README.md) · [deploying the website](docs/deploy-web.md) · [phone notifications](docs/push-setup.md)
 
 ---
 
-## 📁 Project Structure
+## ✅ Tests and quality checks
 
-```
-src/                 # Website (v1)
-├── assets/          # Images and videos (breed photos, hero videos, logo)
-│   └── animals/     # Cattle & buffalo photos, ArUco marker, measurement guides
-├── components/      # Shared sections & UI (Navbar, Hero, Footer, HeroDecor, ...)
-│   └── ui/          # Reusable primitives (button, card, tabs, ...)
-├── data/            # Shared breed data
-├── hooks/           # Shared React hooks
-├── lib/             # Utilities
-└── pages/           # Route pages (Home, Analyze, Animal Guide, Medical Support, ...)
+Every pull request runs:
 
-ml/                  # v2 AI: detection, body points, measurements, BCS, breed training (Kaggle notebook)
-api/                 # v2 FastAPI service (analysis, saving, review) + Dockerfile + scripts
-supabase/            # v2 database migrations and security self-check
-.github/workflows/   # CI: website, ML and API checks
-```
+- **Website:** lint, type-check, build; unit checks for reminder schedules and notification texts.
+- **Database rules:** every migration plus the security self-check, run in **PGlite** (Postgres in WebAssembly). Users can never see each other's data.
+- **Browser tests (Playwright):** the main flows at **phone and desktop size**, including the live camera, against a built-in fake backend (no secrets, no real data).
+- **API and ML:** pytest suites.
+
+A **scheduled live-site check** tests the deployed site every 6 hours and opens a GitHub issue automatically if something breaks. Work is tracked in the [GitHub Project](https://github.com/users/AryanSinghh07/projects/3) (Issue → branch → pull request).
 
 ---
 
-## 🌐 Deployment
+## 📖 Data sources
 
-🚀 **Live at [gopalanai.netlify.app](https://gopalanai.netlify.app/)** — deployed on **Netlify**.
+Every number in the app comes from a published source:
 
-The project is set up for continuous deployment: it's connected to this GitHub repo, so **every push
-to `main` triggers an automatic rebuild and redeploy** — no manual steps.
-
-**Netlify configuration**
-
-| Setting | Value |
-|---|---|
-| Build command | `npm run build` |
-| Publish directory | `dist` |
-| SPA redirects | handled by `netlify.toml` (all routes → `index.html`) |
-
-**Deploy your own copy**
-
-1. Fork/clone this repo.
-2. On [Netlify](https://netlify.com), choose **Add new site → Import an existing project** and pick the repo.
-3. Netlify auto-detects the settings above — click **Deploy**.
-
-Any static host that serves `dist/` with an SPA fallback (Vercel, GitHub Pages, Cloudflare Pages, etc.) also works.
-
-The **v2 API** isn't hosted online yet. It runs locally for now, and deployment to Google Cloud Run is
-planned ([#24](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/24)).
-
----
-
-## 🗺️ Roadmap
-
-| Version | Status | What |
+| Topic | Source | Details |
 |---|---|---|
-| **v1** | ✅ Live | Website: breed guide, health support, photo guide, embedded analyzer |
-| **v2** | ✅ Done | AI pipeline (automatic body points, BCS v2 beta, 16-breed model), API, Supabase database with security rules, reviewer workflow, CI |
-| **v3** | 🚧 Next | **New website**: redesigned, mobile-first, Hindi + English, camera flow with draggable points, results, my animals and history, reviewer screen. Connected to the v2 API. API hosted online. |
-| Later | 📋 Planned | Learned BCS model trained on reviewer-confirmed scores; more breeds; offline support |
+| Breed facts | NDDB Dairy Knowledge Portal, compiled from NBAGR's AGRI-IS | [docs/breed-sources.md](docs/breed-sources.md) |
+| Health, vaccination, deworming, breeding | NDDB (2024) *Handbook of Good Dairy Husbandry Practices* | [docs/health-sources.md](docs/health-sources.md), [docs/reminder-sources.md](docs/reminder-sources.md) |
+| Feeding | Kearl (1982) *Nutrient Requirements of Ruminants in Developing Countries*; NDDB feed tables | [docs/feed-sources.md](docs/feed-sources.md) |
+| Animal helpline 1962 | PIB / Department of Animal Husbandry and Dairying | [docs/health-sources.md](docs/health-sources.md) |
+
+The breed model's accuracy and training data are documented in [ml/README.md](ml/README.md) and [ml/DATASETS.md](ml/DATASETS.md).
 
 ---
 
-## 📄 License
+## 🖼️ Image credits and licences
 
-Released under the **[MIT License](LICENSE)** — © 2026 Aryan Singh.
+The breed photos are free-licence photos. Each breed page also shows its author, source and licence.
+Photos under **CC BY-SA** are shared under the same licence; they are resized to 960 px (no other changes).
+
+| Breed | Original | Author | Source | Licence |
+|---|---|---|---|---|
+| Gir | [Gir 01.JPG](https://commons.wikimedia.org/wiki/File:Gir_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Sahiwal | [Sahiwala 01.JPG](https://commons.wikimedia.org/wiki/File:Sahiwala_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Ongole | [Ongole 01.JPG](https://commons.wikimedia.org/wiki/File:Ongole_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Hallikar | [Hallikaru 02.JPG](https://commons.wikimedia.org/wiki/File:Hallikaru_02.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Rathi | [Rathi 01.JPG](https://commons.wikimedia.org/wiki/File:Rathi_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Red Sindhi | [Sindhi 01.JPG](https://commons.wikimedia.org/wiki/File:Sindhi_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Kankrej | [20160622094235 IMG 0108.jpg](https://commons.wikimedia.org/wiki/File:20160622094235_IMG_0108.jpg) | Karan Desai | Wikimedia Commons | [![CC BY-SA 4.0](https://img.shields.io/badge/CC_BY--SA_4.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Malnad Gidda | [Malenadu Gidda 01.JPG](https://commons.wikimedia.org/wiki/File:Malenadu_Gidda_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Murrah | [Murrah buffalo - 01.jpg](https://commons.wikimedia.org/wiki/File:Murrah_buffalo_-_01.jpg) | Oleg Yunakov | Wikimedia Commons | [![CC BY-SA 4.0](https://img.shields.io/badge/CC_BY--SA_4.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Nili-Ravi | [Nili ravi (Flickr 49583242427)](https://www.flickr.com/photos/150241918@N08/49583242427) | Gowandi | Flickr | [![Public domain](https://img.shields.io/badge/Public_domain-555555?logo=creativecommons&logoColor=white)](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Jafarabadi | [Jafarabadi buffalo in village.jpg](https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg) | संतोष गोरे | Wikimedia Commons | [![CC BY-SA 4.0](https://img.shields.io/badge/CC_BY--SA_4.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Toda | [Toda Buffalo Female Ooty Jun26 OM5 0234.jpg](https://commons.wikimedia.org/wiki/File:Toda_Buffalo_Female_Ooty_Jun26_OM5_0234.jpg) | Timothy A. Gonsalves | Wikimedia Commons | [![CC BY-SA 4.0](https://img.shields.io/badge/CC_BY--SA_4.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Tharparkar | [Tharparkar 02.JPG](https://commons.wikimedia.org/wiki/File:Tharparkar_02.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Hariana | [Hariana 02.JPG](https://commons.wikimedia.org/wiki/File:Hariana_02.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Deoni | [Deoni 02.JPG](https://commons.wikimedia.org/wiki/File:Deoni_02.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Kangayam | [Kangayam 01.JPG](https://commons.wikimedia.org/wiki/File:Kangayam_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Khillar | [Khilari 01.JPG](https://commons.wikimedia.org/wiki/File:Khilari_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Nagori | [Nagori 01.JPG](https://commons.wikimedia.org/wiki/File:Nagori_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Vechur | [Vechur 01.JPG](https://commons.wikimedia.org/wiki/File:Vechur_01.JPG) | Pavanaja | Wikimedia Commons | [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Punganur | [Punganur cattle-3-praba pet-salem-India.jpg](https://commons.wikimedia.org/wiki/File:Punganur_cattle-3-praba_pet-salem-India.jpg) | Yercaud-elango | Wikimedia Commons | [![CC BY-SA 4.0](https://img.shields.io/badge/CC_BY--SA_4.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+**Breeds without a photo yet:** Surti, Mehsana, Bhadawari, Nagpuri, Pandharpuri, Banni, Marathwadi, Chilika. No free-licence photo that clearly shows the breed was found ([#86](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/86)); their pages show a placeholder.
+
+**Other images**
+
+| Image | Source and licence |
+|---|---|
+| Gopalan AI logo and app icons | Provided by the project owner for Gopalan AI |
+| ArUco marker (`web/public/marker`) | The standard ArUco pattern DICT_4X4_50, ID 0 (as used by OpenCV) |
+| Example cow on the home page and photo guide (`web/public/images/red-sindhi.jpg`) | **Source not yet recorded**: being resolved in [#89](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/89) |
+| Screenshots in this README | Taken from the app; animal photos in them as credited above |
 
 ---
+
+## 📄 Licence
+
+The code is released under the **[MIT Licence](LICENSE)**, © 2026 Aryan Singh.
+Photos keep their own licences (see [Image credits](#-image-credits-and-licences)).
+Gopalan AI gives guidance only: for a sick or injured animal, call your vet (or **1962**, the animal helpline, in many states).
 
 <div align="center">
 

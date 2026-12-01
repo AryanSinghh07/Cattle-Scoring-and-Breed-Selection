@@ -104,11 +104,16 @@ credit with links to the file page and the licence.
 | Nagori | [Nagori 01.JPG](https://commons.wikimedia.org/wiki/File:Nagori_01.JPG) | Pavanaja | CC BY-SA 3.0 |
 | Vechur | [Vechur 01.JPG](https://commons.wikimedia.org/wiki/File:Vechur_01.JPG) | Pavanaja | CC BY-SA 3.0 |
 | Punganur | [Punganur cattle-3-praba pet-salem-India.jpg](https://commons.wikimedia.org/wiki/File:Punganur_cattle-3-praba_pet-salem-India.jpg) | Yercaud-elango | CC BY-SA 4.0 |
+| Nili-Ravi | [Nili ravi (Flickr)](https://www.flickr.com/photos/150241918@N08/49583242427) | Gowandi | Public domain ([PDM 1.0](https://creativecommons.org/publicdomain/mark/1.0/)) |
+| Toda | [Toda Buffalo Female Ooty Jun26 OM5 0234.jpg](https://commons.wikimedia.org/wiki/File:Toda_Buffalo_Female_Ooty_Jun26_OM5_0234.jpg) | Timothy A. Gonsalves | CC BY-SA 4.0 |
 | Jafarabadi | [Jafarabadi buffalo in village.jpg](https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg) | संतोष गोरे | CC BY-SA 4.0 |
 
-Nili-Ravi, Surti, Mehsana, Bhadawari, Toda, Nagpuri, Pandharpuri, Banni,
-Marathwadi and Chilika (all buffalo breeds) have no free-licence photo on
-Commons that clearly shows the breed. Their pages show a plain
+Surti, Mehsana, Bhadawari, Nagpuri, Pandharpuri, Banni, Marathwadi and Chilika
+(all buffalo breeds) still have no free-licence photo that clearly shows the
+breed. Wikimedia Commons (including its categories) and Openverse (Flickr and
+others, commercial use and changes allowed) were searched in #86. Photos only
+labelled with a place (e.g. "water buffalo near Mehsana") were not used,
+because the breed can't be confirmed from them. Their pages show a plain
 placeholder. The v1 photos (`src/assets/animals/`) have no known source or
 licence, so they are not used.
 
