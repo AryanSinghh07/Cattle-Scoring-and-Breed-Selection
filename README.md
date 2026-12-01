@@ -151,7 +151,7 @@ flowchart LR
   W -->|sign-in, data| SB[(Supabase<br/>Postgres + Auth + Storage<br/>row-level security)]
   API --> SB
   API --> M[AI models<br/>Mask R-CNN · ConvNeXt ONNX]
-  SB --> EF[Edge Function send-push<br/>+ Cron every 5 min]
+  SB --> EF[Edge Function send-push<br/>+ Cron every minute]
   EF -->|web push| U
 ```
 
