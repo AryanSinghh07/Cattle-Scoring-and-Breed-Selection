@@ -1,0 +1,37 @@
+{
+ "measurements": {
+  "body_length_cm": null,
+  "body_depth_cm": null,
+  "leg_length_cm": null,
+  "rump_width_cm": null,
+  "hip_width_cm": null,
+  "rib_visibility": null,
+  "warnings": [],
+  "depth_ratio": 0.329,
+  "rump_hip_ratio": null
+ },
+ "bcs": {
+  "score": 2,
+  "farmer_score": 2,
+  "label": "Thin",
+  "confidence": 0.36,
+  "scale": "1-5 (dairy standard, 0.25 steps)",
+  "beta": true,
+  "note": "Estimated from body shape. Not yet calibrated against expert scores.",
+  "signals": [
+   {
+    "name": "depth_ratio",
+    "description": "Body depth compared with body length",
+    "value": 0.329,
+    "position": 0.24,
+    "weight": 0.5,
+    "effect": "thinner"
+   }
+  ],
+  "warnings": [
+   "Score is based on a single measurement; add top and back photos for a better estimate."
+  ]
+ },
+ "rib_source": "none",
+ "warnings": []
+}

@@ -1,0 +1,219 @@
+/**
+ * A stand-in for Supabase (auth + PostgREST) and the Gopalan API, served from
+ * inside the browser test with page.route(). No network, no secrets, no real
+ * data: each test gets its own empty "database".
+ *
+ * The site is built with NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_API_URL
+ * pointing at the fake hosts below (see playwright.config.ts).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import type { Page, Route } from "@playwright/test";
+
+// Real API answers for public/images/red-sindhi.jpg, recorded from the local API.
+const fixture = (name: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8"));
+const analyzeFixture = fixture("analyze.json");
+const recomputeFixture = fixture("recompute.json");
+
+export const SUPABASE_URL = "http://supabase.e2e.test";
+export const API_URL = "http://api.e2e.test";
+export const TEST_USER = { id: "00000000-0000-4000-8000-0000000000e2", email: "farmer@e2e.test", password: "e2e-password" };
+
+type Row = Record<string, unknown>;
+const now = () => new Date().toISOString();
+const uuid = () => crypto.randomUUID();
+const b64url = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "*",
+  "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,HEAD,OPTIONS",
+  "access-control-expose-headers": "content-range",
+};
+
+export class FakeBackend {
+  tables: Record<string, Row[]> = {
+    profiles: [{ id: TEST_USER.id, full_name: "E2E Farmer", phone: null, language: "en", role: "farmer" }],
+    animals: [],
+    analyses: [],
+    reminders: [],
+    tickets: [],
+    ticket_messages: [],
+    push_subscriptions: [],
+    feed_prices: [],
+    feed_plans: [],
+  };
+  /** every request the site made, for assertions */
+  calls: string[] = [];
+
+  constructor() {
+    this.tables.animals.push({
+      id: "00000000-0000-4000-8000-00000000a001", owner_id: TEST_USER.id, species: "cow", name: "Gauri", tag_id: "E2E-1",
+      breed_slug: "gir", sex: "female", birth_date: null, notes: null, created_at: now(), updated_at: now(),
+    });
+  }
+
+  async install(page: Page) {
+    await page.route(`${SUPABASE_URL}/**`, (route) => this.supabase(route));
+    await page.route(`${API_URL}/**`, (route) => this.api(route));
+  }
+
+  // ---------------------------------------------------------------------------
+
+  private json(route: Route, body: unknown, status = 200, headers: Record<string, string> = {}) {
+    return route.fulfill({ status, headers: { ...CORS, "content-type": "application/json", ...headers }, body: body === undefined ? "" : JSON.stringify(body) });
+  }
+
+  private session() {
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const user = {
+      id: TEST_USER.id, aud: "authenticated", role: "authenticated", email: TEST_USER.email,
+      app_metadata: { provider: "email" }, user_metadata: { full_name: "E2E Farmer" }, created_at: now(),
+    };
+    const access_token = `${b64url({ alg: "HS256", typ: "JWT" })}.${b64url({ sub: user.id, role: "authenticated", aud: "authenticated", email: user.email, exp })}.e2e`;
+    return { access_token, token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "e2e-refresh", user };
+  }
+
+  private async supabase(route: Route) {
+    const req = route.request();
+    const url = new URL(req.url());
+    const method = req.method();
+    this.calls.push(`${method} ${url.pathname}${url.search}`);
+    if (method === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+
+    // --- auth ---
+    if (url.pathname === "/auth/v1/token") {
+      const body = req.postDataJSON() ?? {};
+      if (url.searchParams.get("grant_type") === "password" && (body.email !== TEST_USER.email || body.password !== TEST_USER.password)) {
+        return this.json(route, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" }, 400);
+      }
+      return this.json(route, this.session());
+    }
+    if (url.pathname === "/auth/v1/user") return this.json(route, this.session().user);
+    if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: CORS });
+    if (url.pathname.startsWith("/auth/")) return this.json(route, {});
+
+    // --- PostgREST ---
+    const m = url.pathname.match(/^\/rest\/v1\/(rpc\/)?([a-z_]+)$/);
+    if (!m) return this.json(route, { message: "not found" }, 404);
+    if (m[1]) return this.rpc(route, m[2], req.postDataJSON() ?? {});
+
+    const table = m[2];
+    const rows = (this.tables[table] ??= []);
+    const wantsObject = (req.headers()["accept"] ?? "").includes("vnd.pgrst.object");
+    const match = (r: Row) => [...url.searchParams].every(([k, v]) => {
+      if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k)) return true;
+      const [op, ...rest] = v.split(".");
+      const val = rest.join(".");
+      if (op === "eq") return String(r[k]) === val;
+      if (op === "is") return val === "null" ? r[k] == null : String(r[k]) === val;
+      if (op === "in") return val.replace(/^\(|\)$/g, "").split(",").includes(String(r[k]));
+      if (op === "like") return new RegExp(`^${val.replace(/\*/g, ".*")}$`).test(String(r[k]));
+      return true;
+    });
+    const reply = (list: Row[]) => {
+      if (method === "HEAD") return route.fulfill({ status: 200, headers: { ...CORS, "content-range": `*/${list.length}` } });
+      if (wantsObject) {
+        if (list.length !== 1) return this.json(route, { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned", details: `The result contains ${list.length} rows` }, 406);
+        return this.json(route, list[0]);
+      }
+      return this.json(route, list, 200, { "content-range": `0-${Math.max(list.length - 1, 0)}/${list.length}` });
+    };
+
+    if (method === "GET" || method === "HEAD") {
+      let list = rows.filter(match);
+      const order = url.searchParams.get("order");
+      if (order) {
+        const [col, dir] = order.split(".");
+        list = [...list].sort((a, b) => String(a[col]).localeCompare(String(b[col])) * (dir === "desc" ? -1 : 1));
+      }
+      return reply(list);
+    }
+    if (method === "POST") {
+      const body = req.postDataJSON();
+      const added = (Array.isArray(body) ? body : [body]).map((r: Row) => this.defaults(table, r));
+      rows.push(...added);
+      return reply(added);
+    }
+    if (method === "PATCH") {
+      const changed = rows.filter(match);
+      for (const r of changed) Object.assign(r, req.postDataJSON(), { updated_at: now() });
+      return reply(changed);
+    }
+    if (method === "DELETE") {
+      const gone = rows.filter(match);
+      this.tables[table] = rows.filter((r) => !gone.includes(r));
+      return reply(gone);
+    }
+    return this.json(route, { message: "unsupported" }, 405);
+  }
+
+  private defaults(table: string, r: Row): Row {
+    const base = { id: uuid(), owner_id: TEST_USER.id, created_at: now(), updated_at: now(), ...r };
+    if (table === "reminders") return { done_at: null, last_done_at: null, notes: null, alarm_minutes: 0, repeat_days: null, animal_id: null, ...base };
+    return base;
+  }
+
+  private rpc(route: Route, fn: string, args: Row) {
+    if (fn === "create_ticket") {
+      const id = uuid();
+      this.tables.tickets.push({
+        id, owner_id: TEST_USER.id, category: args.p_category, subject: String(args.p_subject).trim(), analysis_id: args.p_analysis_id ?? null,
+        status: "open", user_unread: false, sent_to_review_at: null, last_message_at: now(), created_at: now(),
+      });
+      this.tables.ticket_messages.push({ id: uuid(), ticket_id: id, from_staff: false, body: String(args.p_body).trim(), created_at: now() });
+      return this.json(route, id);
+    }
+    if (fn === "save_push_subscription") return route.fulfill({ status: 204, headers: CORS });
+    return this.json(route, { message: `unknown function ${fn}` }, 404);
+  }
+
+  /** a reply from the team, as an admin would send it */
+  staffReply(ticketId: string, body: string) {
+    const t = this.tables.tickets.find((x) => x.id === ticketId);
+    if (!t) throw new Error("no such ticket");
+    const at = now();
+    this.tables.ticket_messages.push({ id: uuid(), ticket_id: ticketId, from_staff: true, body, created_at: at });
+    Object.assign(t, { status: "answered", user_unread: true, last_message_at: at });
+  }
+
+  // ---------------------------------------------------------------------------
+
+  private async api(route: Route) {
+    const req = route.request();
+    const url = new URL(req.url());
+    const method = req.method();
+    this.calls.push(`${method} API ${url.pathname}`);
+    if (method === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    const path = url.pathname;
+
+    if (path === "/health") return this.json(route, { status: "ok", version: "e2e", models: {} });
+    if (path === "/analyze" && method === "POST") return this.json(route, analyzeFixture);
+    if (path === "/recompute" && method === "POST") return this.json(route, recomputeFixture);
+    if (path === "/animals" && method === "GET") return this.json(route, this.tables.animals);
+    if (path === "/analyses" && method === "POST") {
+      // multipart: the "data" field holds the JSON
+      const raw = req.postData() ?? "";
+      const data = JSON.parse(raw.match(/name="data"\r\n\r\n([\s\S]*?)\r\n--/)?.[1] ?? "{}");
+      const a = {
+        id: uuid(), owner_id: TEST_USER.id, animal_id: data.animal_id ?? null, created_at: now(),
+        bcs_score: analyzeFixture.bcs?.score ?? null, bcs_confidence: analyzeFixture.bcs?.confidence ?? null,
+        breed_slug: data.breed?.breed ?? null, breed_confidence: data.breed?.confidence ?? null, breed_unsure: false,
+        measurements: analyzeFixture.measurements, photo_consent: !!data.photo_consent, photos: {}, photo_urls: {},
+        points: data.points ?? {}, bcs: analyzeFixture.bcs, breed: data.breed ?? null, model_versions: {},
+      };
+      this.tables.analyses.push(a);
+      return this.json(route, { analysis: a, warnings: [] }, 201);
+    }
+    const one = path.match(/^\/analyses\/([0-9a-f-]+)$/);
+    if (one) {
+      const a = this.tables.analyses.find((x) => x.id === one[1]);
+      return a ? this.json(route, a) : this.json(route, { error: "not_found", message: "Analysis not found" }, 404);
+    }
+    const history = path.match(/^\/animals\/([0-9a-f-]+)\/analyses$/);
+    if (history) return this.json(route, this.tables.analyses.filter((x) => x.animal_id === history[1]));
+    const animal = path.match(/^\/animals\/([0-9a-f-]+)$/);
+    if (animal) return this.json(route, this.tables.animals.find((x) => x.id === animal[1]) ?? null);
+    return this.json(route, { error: "not_found", message: `fake API has no ${method} ${path}` }, 404);
+  }
+}
