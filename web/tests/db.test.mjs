@@ -315,6 +315,38 @@ const report = (ok, msg) => {
   report(!!(await as(ADM, "insert into public.ticket_messages (ticket_id, body, attachments) values ($1, 'x', $2)", [tid, [photo(ADM)]])).error, "the team's photos must be in the owner's folder too");
 }
 
+// 6. Profile details: username and address (#100)
+{
+  const db = await freshDb();
+  const A = "00000000-0000-4000-8000-00000000003a", B = "00000000-0000-4000-8000-00000000003b";
+  for (const [id, email] of [[A, "a@x"], [B, "b@x"]]) await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+
+  async function as(uid, sql, params = []) {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`);
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message, rows: [] };
+    } finally {
+      await db.exec("reset role;");
+    }
+  }
+  const set = (uid, cols, vals) => as(uid, `update public.profiles set ${cols} where id = '${uid}'`, vals);
+
+  const ok = await set(A, "username = $1, village = $2, district = $3, state = $4, pin_code = $5", ["ram_farm1", "Rampur", "Hisar", "haryana", "125001"]);
+  report(!ok.error, `users save their username and address ${ok.error ?? ""}`);
+  report(!!(await set(B, "username = $1", ["ram_farm1"])).error, "a username can be used only once");
+  report(!!(await set(B, "username = $1", ["Ram Farm"])).error, "usernames are lower-case letters, digits and _ only");
+  report(!!(await set(B, "username = $1", ["ab"])).error, "usernames have at least 3 characters");
+  report(!!(await set(B, "pin_code = $1", ["12345"])).error, "a PIN code has 6 digits");
+  report(!!(await set(B, "pin_code = $1", ["012345"])).error, "a PIN code doesn't start with 0");
+  report(!!(await set(B, "state = $1", ["atlantis"])).error, "only Indian states and union territories");
+  report(!(await set(B, "state = $1", ["ladakh"])).error, "a union territory is accepted");
+  await as(B, `update public.profiles set village = 'x' where id = '${A}'`);
+  report((await db.query("select village from public.profiles where id = $1", [A])).rows[0].village === "Rampur", "users cannot change someone else's address");
+  report(!!(await set(A, "role = 'admin'", [])).error, "users still cannot change their role");
+}
+
 if (failed) {
   console.log(`${failed} database check(s) failed`);
   process.exit(1);

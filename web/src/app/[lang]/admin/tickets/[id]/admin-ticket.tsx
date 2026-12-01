@@ -137,6 +137,7 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
         <section className="flex flex-col gap-2 rounded-card bg-surface p-5">
           <h2 className="text-[15px] font-bold uppercase tracking-wide text-muted">{t.from}</h2>
           <p className="text-[17px] font-bold">{ticket.owner?.full_name || t.unnamed}</p>
+          {ticket.owner?.username && <p className="text-[15px] font-semibold text-muted">@{ticket.owner.username}</p>}
           {ticket.owner?.phone && (
             <a href={`tel:${ticket.owner.phone}`} className="font-semibold text-forest">{t.phone}: {ticket.owner.phone}</a>
           )}

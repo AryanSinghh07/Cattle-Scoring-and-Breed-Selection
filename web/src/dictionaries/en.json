@@ -110,7 +110,27 @@
       "admin": "Admin"
     },
     "adminTickets": "Support questions (admin)",
-    "reviewLink": "Review results"
+    "reviewLink": "Review results",
+    "username": "Username (optional)",
+    "usernameHint": "3–30 small letters, numbers or _. Our team sees it when you ask for help. You still sign in with your email.",
+    "usernameInvalid": "Use 3–30 small letters (a–z), numbers or _ for the username.",
+    "usernameTaken": "This username is already taken. Please try another.",
+    "address": "Address",
+    "addressHint": "Optional. Helps our team give advice that fits your area.",
+    "village": "Village / town",
+    "district": "District",
+    "state": "State",
+    "chooseState": "Choose your state…",
+    "pin": "PIN code",
+    "pinInvalid": "A PIN code has 6 digits and doesn't start with 0.",
+    "farm": "My farm",
+    "farmAnimals": "Animals",
+    "farmCows": "Cows",
+    "farmBuffaloes": "Buffaloes",
+    "byBreed": "By breed",
+    "unknownBreed": "Breed not set",
+    "farmEmpty": "No animals yet. Add one to see your farm here.",
+    "viewAnimals": "My animals →"
   },
   "footer": {
     "tagline": "Body condition, breed, feeding and reminders for cattle and buffalo.",

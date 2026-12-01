@@ -144,6 +144,11 @@ export class FakeBackend {
       return reply(added);
     }
     if (method === "PATCH") {
+      const patch = req.postDataJSON() ?? {};
+      // like the unique index on profiles.username (#100)
+      if (table === "profiles" && patch.username && rows.some((r) => r.username === patch.username && !match(r))) {
+        return this.json(route, { code: "23505", message: "duplicate key value violates unique constraint \"profiles_username_key\"" }, 409);
+      }
       const changed = rows.filter(match);
       for (const r of changed) Object.assign(r, req.postDataJSON(), { updated_at: now() });
       return reply(changed);

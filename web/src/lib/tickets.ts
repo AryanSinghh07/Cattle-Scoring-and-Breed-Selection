@@ -122,12 +122,12 @@ export async function unreadCount(userId: string): Promise<number> {
 // Admins (row-level security lets only admins read others' tickets)
 // ---------------------------------------------------------------------------
 
-export type Owner = { full_name: string | null; phone: string | null };
+export type Owner = { full_name: string | null; phone: string | null; username: string | null };
 export type AdminTicket = Ticket & { owner_id: string; sent_to_review_at: string | null; owner: Owner | null };
 /** Admins can read an analysis only if its owner allowed photos (consent), so this may be null. */
 export type LinkedAnalysis = { id: string; created_at: string; bcs_score: number | null; breed_slug: string | null; photo_consent: boolean };
 
-const ADMIN_FIELDS = `${FIELDS}, owner_id, sent_to_review_at, owner:profiles(full_name, phone)`;
+const ADMIN_FIELDS = `${FIELDS}, owner_id, sent_to_review_at, owner:profiles(full_name, phone, username)`;
 
 export async function adminList(filter: { status: Status | "all"; category: Category | "all" }): Promise<AdminTicket[]> {
   let q = db().from("tickets").select(ADMIN_FIELDS).order("last_message_at", { ascending: false }).limit(300);

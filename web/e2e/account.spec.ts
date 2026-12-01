@@ -133,6 +133,41 @@ test("raise a question and see the team's reply", async ({ page, backend }) => {
   expect(backend.files).toHaveLength(2);
 });
 
+test("account: my farm, username and address (#100)", async ({ page, backend, errors }) => {
+  backend.tables.profiles.push({ id: "00000000-0000-4000-8000-0000000000b2", full_name: "Other", username: "taken_name", language: "en", role: "farmer" });
+  await signIn(page, "/en/account");
+
+  const farm = page.locator("section", { has: page.getByRole("heading", { name: "My farm" }) });
+  await expect(farm.getByText("Animals", { exact: true })).toBeVisible();
+  await expect(farm).toContainText("Gir · 1");
+
+  const profile = page.locator("form", { has: page.getByRole("heading", { name: "Profile" }) });
+  const username = profile.getByLabel("Username (optional)");
+  await username.fill("Taken Name");
+  await expect(username).toHaveValue("taken_name");
+  await profile.getByRole("button", { name: "Save" }).click();
+  await expect(profile.getByRole("alert")).toContainText("already taken");
+  // the browser logs the 409 from the refused save; that is expected here
+  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("409")));
+  await username.fill("raju_farm");
+  await profile.getByRole("button", { name: "Save" }).click();
+  await expect(profile.getByRole("button", { name: "Saved" })).toBeVisible();
+  expect(backend.tables.profiles[0].username).toBe("raju_farm");
+
+  const address = page.locator("form", { has: page.getByRole("heading", { name: "Address" }) });
+  await address.getByLabel("Village / town").fill("Rampur");
+  await address.getByLabel("District").fill("Hisar");
+  await address.getByLabel("State").selectOption({ label: "Haryana" });
+  await address.getByLabel("PIN code").fill("01234a");
+  await expect(address.getByLabel("PIN code")).toHaveValue("01234");
+  await address.getByRole("button", { name: "Save" }).click();
+  await expect(address.getByRole("alert")).toContainText("6 digits");
+  await address.getByLabel("PIN code").fill("125001");
+  await address.getByRole("button", { name: "Save" }).click();
+  await expect(address.getByRole("button", { name: "Saved" })).toBeVisible();
+  expect(backend.tables.profiles[0]).toMatchObject({ village: "Rampur", district: "Hisar", state: "haryana", pin_code: "125001" });
+});
+
 test("help pages need an account", async ({ page }) => {
   await page.goto("/en/help/new");
   await expect(page).toHaveURL(/\/en\/sign-in\?next=/);
