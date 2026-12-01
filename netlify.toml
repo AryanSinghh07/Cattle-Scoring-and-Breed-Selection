@@ -1,4 +1,19 @@
-[[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
+# The website is the v3 Next.js app in web/ (#39). Netlify detects Next.js and
+# uses its Next.js runtime automatically. The NEXT_PUBLIC_* settings come from
+# Netlify's environment variables: see docs/deploy-web.md.
+#
+# The v1 website (Vite, at the repository root) is kept in git as the tag v1.0.0.
+
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Declared explicitly so Netlify always runs the build through its Next.js
+# runtime (routing, server rendering, images). Without it the build output was
+# uploaded as plain files and every page answered 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

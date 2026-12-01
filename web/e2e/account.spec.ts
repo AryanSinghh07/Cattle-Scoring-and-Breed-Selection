@@ -104,9 +104,16 @@ test("raise a question and see the team's reply", async ({ page, backend }) => {
   await page.getByLabel("Score looks wrong").check();
   await page.getByRole("textbox", { name: "Short title" }).fill("E2E: score looks too low");
   await page.getByRole("textbox", { name: "Your message" }).fill("The cow looks healthy but scored low.");
+  // #99: attach a photo; it shows as a preview before sending
+  await page.getByTestId("photo-input").setInputFiles(PHOTO);
+  await expect(page.getByRole("img", { name: "Photo 1" })).toBeVisible();
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page).toHaveURL(/\/en\/help\/[0-9a-f-]{36}$/);
   await expect(page.locator("ol").getByText("The cow looks healthy but scored low.")).toBeVisible();
+  await expect(page.locator("ol").getByRole("img", { name: "Photo 1" })).toBeVisible();
+  expect(backend.files).toHaveLength(1);
+  expect(backend.files[0]).toMatch(/^ticket-photos\/00000000-0000-4000-8000-0000000000e2\/[0-9a-f-]{36}\/0\.jpg$/);
+  expect(backend.tables.ticket_messages[0].attachments).toEqual([backend.files[0].replace("ticket-photos/", "")]);
   await expect(page.getByText("Waiting for reply")).toBeVisible();
 
   const ticketId = page.url().split("/").pop()!;
@@ -117,6 +124,13 @@ test("raise a question and see the team's reply", async ({ page, backend }) => {
   await page.getByRole("link", { name: /E2E: score looks too low/ }).click();
   await expect(page.locator("ol").getByText("Thanks, we will check the photo.")).toBeVisible();
   await expect.poll(() => backend.tables.tickets[0].user_unread).toBe(false); // opening it marks it read
+
+  // a reply can be just a photo
+  await page.getByTestId("photo-input").setInputFiles(PHOTO);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator("ol > li")).toHaveCount(3);
+  await expect(page.locator("ol > li").last().getByRole("img", { name: "Photo 1" })).toBeVisible();
+  expect(backend.files).toHaveLength(2);
 });
 
 test("help pages need an account", async ({ page }) => {

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
+import { MessagePhotos, PhotoPicker } from "@/components/photo-attach";
 import type { Dictionary } from "@/i18n";
 import { formatDate } from "@/lib/bcs";
+import type { PreparedPhoto } from "@/lib/photos";
 import { breedName } from "@/lib/breeds";
 import {
-  BODY_MAX, adminGet, adminSetStatus, reply, sendToReview,
+  BODY_MAX, adminGet, adminSetStatus, removePhotos, reply, sendToReview, uploadPhotos,
   type AdminTicket as Ticket, type LinkedAnalysis, type Message, type Status,
 } from "@/lib/tickets";
 import { StatusChip, categoryLabel } from "../../../help/ticket-ui";
@@ -25,6 +27,7 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
   const [analysis, setAnalysis] = useState<LinkedAnalysis | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [text, setText] = useState("");
+  const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
@@ -70,12 +73,21 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const body = String(new FormData(e.currentTarget).get("body") ?? text).trim();
-    if (!body) return;
+    if (!body && photos.length === 0) return;
     run(async () => {
-      const m = await reply(ticket.id, body);
-      setMessages((list) => [...list, m]);
-      setTicket({ ...ticket, status: "answered", user_unread: true, last_message_at: m.created_at });
+      // the team's photos go into the owner's folder, so the owner can see them
+      const paths = await uploadPhotos(ticket.owner_id, photos);
+      try {
+        const m = await reply(ticket.id, body, paths);
+        setMessages((list) => [...list, m]);
+      } catch (e) {
+        await removePhotos(paths);
+        throw e;
+      }
+      setTicket({ ...ticket, status: "answered", user_unread: true, last_message_at: new Date().toISOString() });
       setText("");
+      photos.forEach((p) => URL.revokeObjectURL(p.url));
+      setPhotos([]);
     });
   };
 
@@ -97,10 +109,11 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
               <span className="px-1 text-[13px] font-semibold text-muted">
                 {m.from_staff ? t.team : ticket.owner?.full_name || t.user} · {time(m.created_at, lang)}
               </span>
-              <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[16px] leading-relaxed ${
+              {m.body.trim() && <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[16px] leading-relaxed ${
                 m.from_staff ? "rounded-tr-sm bg-forest-soft" : "rounded-tl-sm bg-surface shadow-[0_2px_10px_rgba(30,42,30,0.06)]"}`}>
                 {m.body}
-              </p>
+              </p>}
+              <MessagePhotos paths={m.attachments ?? []} t={tt} align={m.from_staff ? "end" : "start"} />
             </li>
           ))}
         </ol>
@@ -111,8 +124,9 @@ export function AdminTicket({ lang, id, t, tt }: { lang: string; id: string; t: 
             <textarea name="body" value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={BODY_MAX}
               className="w-full rounded-control border-2 border-line bg-surface px-4 py-3 text-base leading-relaxed outline-none focus:border-forest" />
           </label>
+          <PhotoPicker t={tt} photos={photos} onChange={setPhotos} disabled={busy} />
           <p className="text-[14px] text-muted">{t.replyHint}</p>
-          <button type="submit" disabled={busy || !text.trim()}
+          <button type="submit" disabled={busy || (!text.trim() && photos.length === 0)}
             className="min-h-12 self-end rounded-control bg-forest px-6 font-bold text-white hover:bg-forest-dark disabled:opacity-60">{t.send}</button>
         </form>
       </div>

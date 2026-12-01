@@ -191,7 +191,7 @@ cd api && pip install -r requirements.txt   # see api/README.md for models and .
 uvicorn app.main:app --reload               # http://127.0.0.1:8000/docs
 ```
 
-More detail: [web](web/README.md) · [api](api/README.md) · [ml](ml/README.md) · [supabase](supabase/README.md) · [launch and deployment (#39)](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/39) · [phone notifications](docs/push-setup.md)
+More detail: [web](web/README.md) · [api](api/README.md) · [ml](ml/README.md) · [supabase](supabase/README.md) · [deploying the website](docs/deploy-web.md) · [phone notifications](docs/push-setup.md)
 
 ---
 

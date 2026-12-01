@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
+import { PhotoPicker } from "@/components/photo-attach";
 import type { Dictionary } from "@/i18n";
 import { formatDate } from "@/lib/bcs";
+import type { PreparedPhoto } from "@/lib/photos";
 import { useRequireSession } from "@/lib/session";
 import {
   BODY_MAX, CATEGORIES, SUBJECT_MAX, SUBJECT_MIN,
-  attachableAnalyses, createTicket, isCategory, type AttachableAnalysis, type Category,
+  attachableAnalyses, createTicket, isCategory, removePhotos, uploadPhotos, type AttachableAnalysis, type Category,
 } from "@/lib/tickets";
 import { VetNotice, categoryLabel } from "../ticket-ui";
 
@@ -29,6 +31,7 @@ export function NewTicket({ lang, t, categoryParam, analysisParam }: {
   const [body, setBody] = useState("");
   const [analysisId, setAnalysisId] = useState<string>(analysisParam ?? "");
   const [analyses, setAnalyses] = useState<AttachableAnalysis[] | null>(null);
+  const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: "category" | "subject" | "body" | "send"; text: string } | null>(null);
 
@@ -51,10 +54,13 @@ export function NewTicket({ lang, t, categoryParam, analysisParam }: {
     if (!text.trim()) return setError({ field: "body", text: t.errorBody });
     setBusy(true);
     setError(null);
+    let paths: string[] = [];
     try {
-      const id = await createTicket({ category: chosen, subject: subj, body: text, analysisId: analysisId || null });
+      paths = await uploadPhotos(session!.user.id, photos);
+      const id = await createTicket({ category: chosen, subject: subj, body: text, analysisId: analysisId || null, attachments: paths });
       router.push(`/${lang}/help/${id}`);
     } catch {
+      await removePhotos(paths);
       setError({ field: "send", text: t.errorSend });
       setBusy(false);
     }
@@ -111,6 +117,12 @@ export function NewTicket({ lang, t, categoryParam, analysisParam }: {
           {fieldError("body")}
         </label>
 
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[17px] font-bold">{t.photos}</span>
+          <PhotoPicker t={t} photos={photos} onChange={setPhotos} disabled={busy} />
+          <span className="text-[14px] text-muted">{t.photosHint}</span>
+        </div>
+
         <label className="flex flex-col gap-1.5">
           <span className="text-[17px] font-bold">{t.attach}</span>
           {analyses === null ? (
@@ -129,7 +141,7 @@ export function NewTicket({ lang, t, categoryParam, analysisParam }: {
         {error?.field === "send" && <p role="alert" className="font-semibold text-thin">{error.text}</p>}
         <button type="submit" disabled={busy}
           className="min-h-14 rounded-control bg-forest px-6 text-lg font-bold text-white hover:bg-forest-dark disabled:opacity-60">
-          {busy ? t.sending : t.send}
+          {busy ? (photos.length ? t.uploading : t.sending) : t.send}
         </button>
       </form>
     </div>

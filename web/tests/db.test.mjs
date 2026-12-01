@@ -30,6 +30,8 @@ async function freshDb() {
     create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text, owner uuid);
     alter table storage.objects enable row level security;
     create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
+    -- like Supabase: the API roles may use storage.objects; row-level security decides the rest
+    grant all on storage.objects to anon, authenticated;
     grant usage on schema public, auth, storage to anon, authenticated, service_role;
     grant execute on function auth.uid() to anon, authenticated;
     -- Supabase grants table/function access to the API roles by default; row-level security decides the rest
@@ -266,6 +268,51 @@ const report = (ok, msg) => {
   report(!!(await as(A, "select public.undo_reminder_done($1)", [la[0].id])).error, "a deleted reminder cannot be undone");
   report(!!(await as(B, "insert into public.reminder_log (owner_id, kind, title, due_at) values ($1, 'custom', 'x', now())", [A])).error,
     "users cannot write history for someone else");
+}
+
+// 5. Photos in help questions (#99)
+{
+  const db = await freshDb();
+  const A = "00000000-0000-4000-8000-00000000002a", B = "00000000-0000-4000-8000-00000000002b", ADM = "00000000-0000-4000-8000-0000000002ad";
+  for (const [id, email] of [[A, "a@x"], [B, "b@x"], [ADM, "admin@x"]]) await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+  await db.query("update public.profiles set role = 'admin' where id = $1", [ADM]);
+
+  async function as(uid, sql, params = []) {
+    await db.exec(uid ? `set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`
+                      : `set role anon; select set_config('request.jwt.claim.sub', '', false);`);
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message, rows: [] };
+    } finally {
+      await db.exec("reset role;");
+    }
+  }
+  const up = "11111111-1111-4111-8111-111111111111";
+  const photo = (owner, n = 0, ext = "jpg") => `${owner}/${up}/${n}.${ext}`;
+
+  // storage rules
+  const upA = await as(A, "insert into storage.objects (bucket_id, name) values ('ticket-photos', $1)", [photo(A)]);
+  report(!upA.error, `owners upload into their own folder ${upA.error ?? ""}`);
+  report(!!(await as(A, "insert into storage.objects (bucket_id, name) values ('ticket-photos', $1)", [photo(B)])).error, "owners cannot upload into someone else's folder");
+  report((await as(B, "select name from storage.objects where bucket_id = 'ticket-photos'")).rows.length === 0, "others cannot see the photos");
+  report((await as(ADM, "select name from storage.objects where bucket_id = 'ticket-photos'")).rows.length === 1, "the team can see the photos");
+  report(!(await as(ADM, "insert into storage.objects (bucket_id, name) values ('ticket-photos', $1)", [photo(A, 1)])).error, "the team can upload into the owner's folder");
+  report(!!(await as(null, "insert into storage.objects (bucket_id, name) values ('ticket-photos', $1)", [photo(A, 2)])).error, "visitors cannot upload");
+
+  // messages with photos
+  const t1 = await as(A, "select public.create_ticket('app_problem', 'Cannot save', 'see photo', null, $1) as id", [[photo(A), photo(A, 1, "png")]]);
+  report(!t1.error, `a question can carry photos ${t1.error ?? ""}`);
+  const tid = t1.rows[0]?.id;
+  const first = (await as(A, "select attachments from public.ticket_messages where ticket_id = $1", [tid])).rows[0];
+  report(first?.attachments?.length === 2, "the photos are saved with the message");
+  report(!!(await as(A, "select public.create_ticket('other', 'Not mine', 'x', null, $1)", [[photo(B)]])).error, "cannot attach a photo from someone else's folder");
+  report(!!(await as(A, "select public.create_ticket('other', 'Odd path', 'x', null, $1)", [[`${A}/../${B}/0.jpg`]])).error, "odd file paths are refused");
+  report(!!(await as(A, "select public.create_ticket('other', 'Too many', 'x', null, $1)", [[0, 1, 2, 3].map((n) => photo(A, n))])).error, "at most 3 photos");
+  report(!(await as(A, "insert into public.ticket_messages (ticket_id, body, attachments) values ($1, '', $2)", [tid, [photo(A, 2)]])).error, "a reply can be just a photo");
+  report(!!(await as(A, "insert into public.ticket_messages (ticket_id, body) values ($1, '  ')", [tid])).error, "an empty reply without a photo is refused");
+  report(!(await as(ADM, "insert into public.ticket_messages (ticket_id, body, attachments) values ($1, 'like this', $2)", [tid, [photo(A, 3)]])).error, "the team can reply with a photo in the owner's folder");
+  report(!!(await as(ADM, "insert into public.ticket_messages (ticket_id, body, attachments) values ($1, 'x', $2)", [tid, [photo(ADM)]])).error, "the team's photos must be in the owner's folder too");
 }
 
 if (failed) {
