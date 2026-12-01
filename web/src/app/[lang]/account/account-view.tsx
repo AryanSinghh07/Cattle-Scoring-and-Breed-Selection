@@ -61,6 +61,11 @@ export function AccountView({ lang, t }: { lang: string; t: T }) {
         <span className="mt-1 self-start rounded-full bg-forest-soft px-3 py-0.5 text-[13px] font-bold text-forest-dark">
           {t.role}: {t.roles[profile.role]}
         </span>
+        {(profile.role === "reviewer" || profile.role === "admin") && (
+          <Link href={`/${lang}/review`} className="mt-2 flex min-h-11 items-center self-start font-bold text-forest">
+            {t.reviewLink}
+          </Link>
+        )}
         {profile.role === "admin" && (
           <Link href={`/${lang}/admin/tickets`} className="mt-2 flex min-h-11 items-center self-start font-bold text-forest">
             {t.adminTickets}
