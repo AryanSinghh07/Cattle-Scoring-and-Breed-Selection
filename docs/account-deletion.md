@@ -45,6 +45,8 @@ id (the part before `.supabase.co`). It reuses the Vault secret
 `push_cron_secret` created for notifications (docs/push-setup.md).
 
 ```sql
+create extension if not exists pg_net with schema extensions;  -- already on if notifications work
+
 select cron.schedule(
   'purge-accounts',
   '30 21 * * *',  -- every day at 21:30 UTC (03:00 in India)
@@ -63,6 +65,17 @@ select cron.schedule(
 ```
 
 ### Check it
+
+```sql
+select status, return_message, start_time
+from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'purge-accounts')
+order by start_time desc limit 5;
+```
+
+Every run should say `succeeded`. **`schema "net" does not exist`** means
+`pg_net` is off: run `create extension if not exists pg_net with schema extensions;`
+(#113).
 
 - **Integrations → Cron → purge-accounts** lists each run.
 - **Edge Functions → purge-accounts → Logs** shows a line like

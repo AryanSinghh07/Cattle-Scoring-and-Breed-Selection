@@ -75,14 +75,17 @@ values from `supabase/functions/.env`:
 
 ### 4. Run it every 5 minutes
 
-1. Open **Integrations**, then **Cron**, and enable it. Also enable the
-   **pg_net** extension under **Database**, then **Extensions**.
+1. Open **Integrations**, then **Cron**, and enable it. The job uses the
+   **pg_net** extension to call the function; the SQL below turns it on
+   (without it every run fails with `schema "net" does not exist`).
 2. In **SQL Editor**, run the SQL below. Replace `<project-ref>` with your
    project's id (the part before `.supabase.co` in the project URL) and
    `<CRON_SECRET>` with the cron secret. The secret is kept in Supabase Vault,
    not in the job's text.
 
 ```sql
+create extension if not exists pg_net with schema extensions;
+
 select vault.create_secret('<CRON_SECRET>', 'push_cron_secret');
 
 select cron.schedule(
@@ -103,6 +106,17 @@ select cron.schedule(
 ```
 
 To check that it's working:
+
+```sql
+select status, return_message, start_time
+from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'send-push')
+order by start_time desc limit 5;
+```
+
+Every run should say `succeeded`. **`schema "net" does not exist`** means
+`pg_net` is off: run `create extension if not exists pg_net with schema extensions;`
+(#113).
 
 - **Integrations → Cron → send-push** lists each run.
 - **Edge Functions → send-push → Logs** shows a line like
