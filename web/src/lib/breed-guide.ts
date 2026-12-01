@@ -26,7 +26,8 @@ export type Milk = {
   fatMax?: number;
 };
 
-export type Photo = { file: string; page: string; artist: string; license: string; licenseUrl: string };
+/** `source` names the website when the photo is not from Wikimedia Commons or Flickr. */
+export type Photo = { file: string; page: string; artist: string; source?: string; license: string; licenseUrl: string };
 
 export type BreedGuide = BreedInfo & {
   purpose: Purpose;
@@ -49,6 +50,20 @@ const commons = (file: string, artist: string, lic: typeof BY_SA_3): Photo => ({
   page: `https://commons.wikimedia.org/wiki/File:${file.replaceAll(" ", "_")}`,
   artist,
   ...lic,
+});
+
+// Photos the owner chose for the last 8 buffalo breeds (#92). They have no Creative Commons
+// licence. NDDB and ICAR-CIRB allow reproduction free of charge when the source is
+// prominently acknowledged; Surti and Bhadawari are "all rights reserved", and permission
+// is being requested.
+const ACK = "Reproduced with acknowledgement";
+const nddb = (slug: string, file: string): Photo => ({
+  file, page: `${DK}${slug}`, artist: "NDDB", source: "Dairy Knowledge Portal",
+  license: ACK, licenseUrl: "https://www.dairyknowledge.in/article/website-policies",
+});
+const cirb = (page: string, file: string): Photo => ({
+  file, page: `https://buffalopedianew.cirb.res.in/${page}/`, artist: "ICAR-CIRB, Hisar", source: "Buffalopedia",
+  license: ACK, licenseUrl: "https://cirb.res.in/copyright/",
 });
 
 type Entry = Omit<BreedGuide, keyof BreedInfo | "recognised">;
@@ -380,6 +395,10 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1667, fat: 7.02 },
     source: `${DK}surti`,
+    photo: {
+      file: "353d8.jpeg", page: "https://cdn.creatures.com/fb8/6bd/1a6/353d8.jpeg", artist: "Creatures", source: "creatures.com",
+      license: "All rights reserved", licenseUrl: "https://www.creatures.com/terms",
+    },
   },
   jafarabadi: {
     purpose: "milk",
@@ -429,6 +448,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1988, min: 598, max: 3597, fat: 6.83, fatMin: 5.2, fatMax: 9.5 },
     source: `${DK}mehsana`,
+    photo: nddb("mehsana", "mehsana_buffalo_bull.jpg"),
   },
   bhadawari: {
     purpose: "dual",
@@ -458,6 +478,10 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1294, min: 540, max: 1400, fat: 7.88, fatMin: 6, fatMax: 12.8 },
     source: `${DK}bhadawari`,
+    photo: {
+      file: "image-6.png", page: "https://pratapgarhpure.com/wp-content/uploads/2025/11/image-6.png", artist: "Pratapgarh Pure",
+      source: "pratapgarhpure.com", license: "All rights reserved", licenseUrl: "https://pratapgarhpure.com/terms-and-conditions/",
+    },
   },
   toda: {
     purpose: "dual",
@@ -509,6 +533,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1039, min: 760, max: 1500, fat: 8.25, fatMin: 7, fatMax: 8.8 },
     source: `${DK}nagpuri`,
+    photo: cirb("nagpuri", "Nagpuri-male.jpg"),
   },
 
   // ---- Popular breeds the photo check does not recognise (yet) ----
@@ -654,6 +679,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1790, fat: 8 },
     source: `${DK}pandharpuri`,
+    photo: nddb("pandharpuri", "pandharpuri_buffalo.jpg"),
   },
   banni: {
     purpose: "milk",
@@ -669,6 +695,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 2857, min: 1095, max: 6054, fat: 6.65 },
     source: `${DK}banni`,
+    photo: cirb("banni", "Banni-female.jpg"),
   },
   marathwadi: {
     purpose: "dual",
@@ -684,6 +711,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1118, fat: 8.8, fatMin: 6.25, fatMax: 10.5 },
     source: `${DK}marathwadi`,
+    photo: cirb("marathawadi", "Marathwadi-female-1.jpg"),
   },
   chilika: {
     purpose: "dual",
@@ -699,6 +727,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 500, min: 440, max: 514, fat: 8.7, fatMin: 8.5, fatMax: 8.8 },
     source: `${DK}chilika`,
+    photo: nddb("chilika", "chilka.jpg"),
   },
 };
 
