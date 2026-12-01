@@ -1,0 +1,365 @@
+{
+ "analysis_id": "e2e-analysis",
+ "expires_in_seconds": 1800,
+ "views": {
+  "side": {
+   "view": "side",
+   "image": {
+    "width": 735,
+    "height": 488
+   },
+   "animal": {
+    "label": "cow",
+    "score": 0.996,
+    "box": [
+     47.6,
+     49.1,
+     655.7,
+     459.2
+    ]
+   },
+   "outline": [
+    [
+     66,
+     111
+    ],
+    [
+     73,
+     123
+    ],
+    [
+     107,
+     139
+    ],
+    [
+     113,
+     188
+    ],
+    [
+     152,
+     231
+    ],
+    [
+     161,
+     290
+    ],
+    [
+     185,
+     313
+    ],
+    [
+     208,
+     323
+    ],
+    [
+     232,
+     322
+    ],
+    [
+     243,
+     334
+    ],
+    [
+     248,
+     392
+    ],
+    [
+     240,
+     422
+    ],
+    [
+     223,
+     437
+    ],
+    [
+     227,
+     452
+    ],
+    [
+     253,
+     452
+    ],
+    [
+     282,
+     430
+    ],
+    [
+     292,
+     320
+    ],
+    [
+     311,
+     299
+    ],
+    [
+     330,
+     295
+    ],
+    [
+     372,
+     298
+    ],
+    [
+     405,
+     316
+    ],
+    [
+     427,
+     312
+    ],
+    [
+     447,
+     297
+    ],
+    [
+     467,
+     300
+    ],
+    [
+     490,
+     319
+    ],
+    [
+     492,
+     341
+    ],
+    [
+     509,
+     321
+    ],
+    [
+     536,
+     322
+    ],
+    [
+     563,
+     348
+    ],
+    [
+     567,
+     365
+    ],
+    [
+     546,
+     427
+    ],
+    [
+     558,
+     433
+    ],
+    [
+     568,
+     424
+    ],
+    [
+     601,
+     360
+    ],
+    [
+     626,
+     436
+    ],
+    [
+     644,
+     447
+    ],
+    [
+     651,
+     441
+    ],
+    [
+     651,
+     391
+    ],
+    [
+     636,
+     352
+    ],
+    [
+     630,
+     305
+    ],
+    [
+     612,
+     266
+    ],
+    [
+     611,
+     111
+    ],
+    [
+     587,
+     81
+    ],
+    [
+     558,
+     66
+    ],
+    [
+     507,
+     60
+    ],
+    [
+     372,
+     89
+    ],
+    [
+     326,
+     92
+    ],
+    [
+     253,
+     63
+    ],
+    [
+     199,
+     76
+    ],
+    [
+     167,
+     53
+    ],
+    [
+     143,
+     50
+    ],
+    [
+     76,
+     97
+    ]
+   ],
+   "facing": "left",
+   "points": {
+    "nose": {
+     "x": 67.5,
+     "y": 113.4,
+     "confidence": 0.9
+    },
+    "tail": {
+     "x": 650.5,
+     "y": 415.9,
+     "confidence": 0.9
+    },
+    "back": {
+     "x": 388,
+     "y": 84,
+     "confidence": 0.85
+    },
+    "belly": {
+     "x": 388,
+     "y": 300,
+     "confidence": 0.8
+    },
+    "knee": {
+     "x": 247,
+     "y": 376.5,
+     "confidence": 0.42
+    },
+    "hoof": {
+     "x": 247,
+     "y": 453,
+     "confidence": 0.7
+    },
+    "rib_top_left": {
+     "x": 271,
+     "y": 154.4,
+     "confidence": 0.5
+    },
+    "rib_bottom_right": {
+     "x": 388,
+     "y": 258.4,
+     "confidence": 0.5
+    }
+   },
+   "warnings": [
+    "No ArUco marker found. Place the printed marker flat next to the animal, fully visible and in good light."
+   ],
+   "marker": null
+  }
+ },
+ "measurements": {
+  "body_length_cm": null,
+  "body_depth_cm": null,
+  "leg_length_cm": null,
+  "rump_width_cm": null,
+  "hip_width_cm": null,
+  "rib_visibility": 0.07,
+  "warnings": [],
+  "depth_ratio": 0.329,
+  "rump_hip_ratio": null
+ },
+ "bcs": {
+  "score": 2.25,
+  "farmer_score": 2.5,
+  "label": "Thin",
+  "confidence": 0.53,
+  "scale": "1-5 (dairy standard, 0.25 steps)",
+  "beta": true,
+  "note": "Estimated from body shape. Not yet calibrated against expert scores.",
+  "signals": [
+   {
+    "name": "depth_ratio",
+    "description": "Body depth compared with body length",
+    "value": 0.329,
+    "position": 0.24,
+    "weight": 0.5,
+    "effect": "thinner"
+   },
+   {
+    "name": "rib_visibility",
+    "description": "How visible the ribs are",
+    "value": 0.07,
+    "position": 0.5,
+    "weight": 0.25,
+    "effect": "neutral"
+   }
+  ],
+  "warnings": []
+ },
+ "breed": {
+  "breed": "nagpuri",
+  "name": "Nagpuri",
+  "type": "buffalo",
+  "confidence": 0.583,
+  "unsure": false,
+  "threshold": 0.45,
+  "species": null,
+  "top": [
+   {
+    "slug": "nagpuri",
+    "name": "Nagpuri",
+    "type": "buffalo",
+    "confidence": 0.583
+   },
+   {
+    "slug": "red-sindhi",
+    "name": "Red Sindhi",
+    "type": "cow",
+    "confidence": 0.168
+   },
+   {
+    "slug": "sahiwal",
+    "name": "Sahiwal",
+    "type": "cow",
+    "confidence": 0.058
+   }
+  ]
+ },
+ "warnings": [],
+ "models": {
+  "detector": {
+   "loaded": true,
+   "name": "maskrcnn_resnet50_fpn_v2 (COCO)",
+   "threshold": 0.5
+  },
+  "breed": {
+   "loaded": true,
+   "name": "convnext_tiny.fb_in22k_ft_in1k",
+   "classes": 16,
+   "unsure_threshold": 0.45,
+   "version": "a889f6020f32",
+   "source": "local files"
+  }
+ },
+ "timing_ms": 1000
+}
