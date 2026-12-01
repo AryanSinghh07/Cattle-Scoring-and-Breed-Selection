@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { useUnreadReplies } from "@/lib/unread";
 import { BellIcon, CameraIcon, CowIcon, HelpIcon, HomeIcon } from "./icons";
 
-type Labels = { main: string; home: string; analyze: string; animals: string; reminders: string; help: string };
+type Labels = { main: string; home: string; analyze: string; animals: string; reminders: string; help: string; newReply: string };
 type Props = { lang: string; labels: Labels };
 
 /** Phone navigation. Like DesktopNav, it renders without a highlight until the path is known. */
@@ -22,6 +23,7 @@ function CurrentLinks(props: Props) {
 }
 
 function Links({ lang, labels, pathname }: Props & { pathname: string | null }) {
+  const unread = useUnreadReplies(pathname);
   const items = [
     { href: `/${lang}`, label: labels.home, Icon: HomeIcon, exact: true },
     { href: `/${lang}/analyze`, label: labels.analyze, Icon: CameraIcon },
@@ -46,8 +48,14 @@ function Links({ lang, labels, pathname }: Props & { pathname: string | null }) 
               active ? "font-bold text-forest" : "font-semibold text-muted"
             }`}
           >
-            <Icon />
+            <span className="relative">
+              <Icon />
+              {href.endsWith("/help") && unread > 0 && (
+                <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-[#c2410c]" />
+              )}
+            </span>
             {label}
+            {href.endsWith("/help") && unread > 0 && <span className="sr-only"> ({labels.newReply})</span>}
           </Link>
         );
       })}

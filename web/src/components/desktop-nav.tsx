@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { useUnreadReplies } from "@/lib/unread";
 
-type Labels = { main: string; home: string; analyze: string; animals: string; feed: string; breeds: string; reminders: string; help: string };
+type Labels = { main: string; home: string; analyze: string; animals: string; feed: string; breeds: string; reminders: string; help: string; newReply: string };
 type Props = { lang: string; labels: Labels };
 
 /**
@@ -25,6 +26,7 @@ function CurrentLinks(props: Props) {
 }
 
 function Links({ lang, labels, pathname }: Props & { pathname: string | null }) {
+  const unread = useUnreadReplies(pathname);
   const items = [
     { href: `/${lang}`, label: labels.home, exact: true },
     { href: `/${lang}/analyze`, label: labels.analyze },
@@ -48,6 +50,11 @@ function Links({ lang, labels, pathname }: Props & { pathname: string | null }) 
             }`}
           >
             {label}
+            {href.endsWith("/help") && unread > 0 && (
+              <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[#c2410c] px-1.5 text-[12px] font-bold text-white">
+                {unread}<span className="sr-only"> {labels.newReply}</span>
+              </span>
+            )}
           </Link>
         );
       })}
