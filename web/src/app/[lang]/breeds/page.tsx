@@ -26,14 +26,15 @@ export default async function BreedsPage({ params }: PageProps<"/[lang]/breeds">
   const maxMilk = Math.max(...BREED_GUIDE.map((b) => b.milk.avg));
   const name = (b: BreedGuide) => (lang === "hi" ? b.hi : b.en);
 
-  const grid = (list: BreedGuide[]) => (
+  // The first breed photo is the largest thing on screen at the start (phones): load it first, not lazily (#80).
+  const grid = (list: BreedGuide[], eager = 0) => (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {list.map((b) => (
+      {list.map((b, i) => (
         <li key={b.slug}>
           <Link href={`/${lang}/breeds/${b.slug}`}
             className="group flex h-full flex-col overflow-hidden rounded-card bg-surface text-ink no-underline shadow-[0_2px_10px_rgba(30,42,30,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(30,42,30,0.14)]">
             <div className="relative">
-              <BreedPhoto breed={b} lang={lang} t={t} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+              <BreedPhoto breed={b} lang={lang} t={t} priority={i < eager} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
               {b.recognised && (
                 <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-bold text-forest-dark shadow">
                   <CameraIcon size={14} />
@@ -72,7 +73,7 @@ export default async function BreedsPage({ params }: PageProps<"/[lang]/breeds">
 
       <section id="cows" className="flex scroll-mt-24 flex-col gap-4">
         <h2 className="text-2xl font-extrabold">{t.cows} <span className="text-base font-semibold text-muted">({cows.length})</span></h2>
-        {grid(cows)}
+        {grid(cows, 1)}
       </section>
 
       <section id="buffaloes" className="flex scroll-mt-24 flex-col gap-4">
