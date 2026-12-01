@@ -13,6 +13,7 @@ import { getDictionary, hasLocale, locales } from "@/i18n";
 import { SITE_URL } from "@/lib/site";
 import { SessionProvider } from "@/lib/session";
 import { DeletionGate } from "@/components/deletion-gate";
+import { PwaSetup } from "@/components/install-app";
 
 const mukta = Mukta({
   subsets: ["latin", "devanagari"],
@@ -53,6 +54,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} className={`${mukta.variable} h-full antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <SessionProvider>
+          <PwaSetup />
           <header className="sticky top-0 z-20 print:hidden border-b border-transparent bg-ground/90 backdrop-blur md:border-line">
             <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-8">
               <Link href={`/${lang}`} className="flex items-center gap-2.5 text-ink no-underline">
