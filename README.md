@@ -175,7 +175,6 @@ ml/             # AI: detection, body points, measurements, BCS, breed model tra
 supabase/       # database migrations, security self-check, Edge Function (send-push)
 docs/           # sources (breeds, health, feed, reminders), setup and deploy guides
 .github/        # CI, API image build, scheduled live-site check
-src/ …          # v1 website (Vite), kept until the launch; history in tag v1.0.0
 ```
 
 ---
