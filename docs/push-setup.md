@@ -6,7 +6,7 @@ the support team (#34). How the pieces work:
 1. On the Reminders or Account page, a signed-in user taps **Turn on**. The
    browser asks for permission and creates a *push subscription*, which is
    saved in `push_subscriptions` (only the owner can see it).
-2. Every 5 minutes, **Supabase Cron** calls the **`send-push` Edge Function**.
+2. Every minute, **Supabase Cron** calls the **`send-push` Edge Function**.
 3. The function asks the database what is due, using `push_due_reminders()`
    and `push_unread_replies()`. Only the server can call these two functions.
    It then sends the notifications with the web-push keys and records what it
@@ -73,7 +73,7 @@ values from `supabase/functions/.env`:
 | `VAPID_PRIVATE_KEY` | the private key |
 | `CRON_SECRET` | the cron secret |
 
-### 4. Run it every 5 minutes
+### 4. Run it every minute
 
 1. Open **Integrations**, then **Cron**, and enable it. The job uses the
    **pg_net** extension to call the function; the SQL below turns it on
@@ -90,7 +90,7 @@ select vault.create_secret('<CRON_SECRET>', 'push_cron_secret');
 
 select cron.schedule(
   'send-push',
-  '*/5 * * * *',
+  '* * * * *',  -- every minute: a reminder arrives within about a minute (#115)
   $$
   select net.http_post(
     url := 'https://<project-ref>.supabase.co/functions/v1/send-push',
@@ -124,12 +124,22 @@ Every run should say `succeeded`. **`schema "net" does not exist`** means
 
 To stop it: `select cron.unschedule('send-push');`
 
+**Already set up with the old 5-minute schedule?** Change only the schedule:
+
+```sql
+select cron.alter_job((select jobid from cron.job where jobname = 'send-push'), schedule := '* * * * *');
+```
+
+Every minute is about 43,200 calls a month, inside the free plan's 500,000
+Edge Function calls. Notifications are sent with **high urgency**, so Android
+shows them at once even when the phone is idle.
+
 ## Try it
 
 1. Sign in, open **Reminders** and tap **Turn on** under "Phone notifications".
    Allow notifications when the browser asks.
 2. Add a reminder that is due in 2 minutes.
-3. Within about 5 minutes after it's due, a notification arrives. Tapping it
+3. Within about a minute after it's due, a notification arrives. Tapping it
    opens the Reminders page.
 
 Notes:
