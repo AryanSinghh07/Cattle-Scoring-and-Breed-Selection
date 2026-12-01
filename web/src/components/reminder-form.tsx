@@ -35,6 +35,7 @@ export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAni
   const [date, setDate] = useState(localDate(start));
   const [time, setTime] = useState(localTime(start));
   const [repeat, setRepeat] = useState<Repeat>(reminder?.repeat ?? "daily"); // a new reminder starts as daily feeding
+  const [repeatTouched, setRepeatTouched] = useState(!!reminder);
   const [days, setDays] = useState(String(reminder?.repeat_days ?? 21));
   const [alarm, setAlarm] = useState<number>(reminder?.alarm_minutes ?? 0);
   const [notes, setNotes] = useState(reminder?.notes ?? "");
@@ -44,7 +45,8 @@ export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAni
   function chooseKind(k: Kind) {
     setKind(k);
     if (!titleTouched) setTitle(t.defaultTitles[k]);
-    if (k === "feeding" && !reminder) setRepeat("daily");
+    // until the user picks a repeat: feeding is every day, everything else once (#67)
+    if (!repeatTouched) setRepeat(k === "feeding" ? "daily" : "none");
   }
 
   async function submit(e: React.FormEvent) {
@@ -127,7 +129,7 @@ export function ReminderForm({ t, ta, animals, reminder, fixedAnimal, defaultAni
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={label}>
           {t.repeat}
-          <select className={field} value={repeat} onChange={(e) => setRepeat(e.target.value as Repeat)}>
+          <select className={field} value={repeat} onChange={(e) => { setRepeat(e.target.value as Repeat); setRepeatTouched(true); }}>
             {REPEATS.map((r) => <option key={r} value={r}>{t.repeats[r]}</option>)}
           </select>
         </label>

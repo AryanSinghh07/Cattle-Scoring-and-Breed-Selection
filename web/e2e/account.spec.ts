@@ -43,12 +43,17 @@ test("add a reminder and mark it done", async ({ page, backend }) => {
   await signIn(page, "/en/reminders");
   await page.getByRole("button", { name: "+ Add reminder" }).click();
   await page.getByRole("button", { name: "Other", exact: true }).click();
-  await page.getByRole("textbox", { name: "What" }).fill("E2E: check water trough");
   const d = new Date(Date.now() + 86_400_000);
   const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   await page.getByLabel("Date", { exact: true }).fill(ymd);
   await page.getByLabel("Time", { exact: true }).fill("08:30");
-  await page.getByLabel(/^Repeat/).selectOption({ label: "Once" }); // new reminders start as "Every day"
+  await page.getByRole("textbox", { name: "What" }).fill("E2E: check water trough");
+  // #67: a non-feeding reminder starts as "Once"; feeding starts as "Every day"
+  await expect(page.getByLabel(/^Repeat/)).toHaveValue("none");
+  await page.getByRole("button", { name: "Feeding", exact: true }).click();
+  await expect(page.getByLabel(/^Repeat/)).toHaveValue("daily");
+  await page.getByRole("button", { name: "Other", exact: true }).click();
+  await expect(page.getByLabel(/^Repeat/)).toHaveValue("none");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const item = page.locator("li", { hasText: "E2E: check water trough" });
   await expect(item).toBeVisible();
