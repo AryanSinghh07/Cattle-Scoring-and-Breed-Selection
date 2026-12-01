@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
+import { MessagePhotos, PhotoPicker } from "@/components/photo-attach";
 import type { Dictionary } from "@/i18n";
 import { formatDate } from "@/lib/bcs";
+import type { PreparedPhoto } from "@/lib/photos";
 import { useRequireSession } from "@/lib/session";
-import { BODY_MAX, getTicket, markRead, reply, setStatus, type Message, type Ticket } from "@/lib/tickets";
+import { BODY_MAX, getTicket, markRead, removePhotos, reply, setStatus, uploadPhotos, type Message, type Ticket } from "@/lib/tickets";
 import { StatusChip, VetNotice, categoryLabel } from "../ticket-ui";
 
 type T = Dictionary["tickets"];
@@ -20,6 +22,7 @@ export function TicketView({ lang, id, t }: { lang: string; id: string; t: T }) 
   const [messages, setMessages] = useState<Message[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [text, setText] = useState("");
+  const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
   const [busy, setBusy] = useState(false);
   const [sendError, setSendError] = useState(false);
 
@@ -44,15 +47,20 @@ export function TicketView({ lang, id, t }: { lang: string; id: string; t: T }) 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const body = String(new FormData(e.currentTarget).get("body") ?? text).trim();
-    if (!body || !ticket) return;
+    if ((!body && photos.length === 0) || !ticket || !session) return;
     setBusy(true);
     setSendError(false);
+    let paths: string[] = [];
     try {
-      const m = await reply(ticket.id, body);
+      paths = await uploadPhotos(session.user.id, photos);
+      const m = await reply(ticket.id, body, paths);
       setMessages((list) => [...list, m]);
       setTicket({ ...ticket, status: "open", last_message_at: m.created_at });
       setText("");
+      photos.forEach((p) => URL.revokeObjectURL(p.url));
+      setPhotos([]);
     } catch {
+      await removePhotos(paths);
       setSendError(true);
     } finally {
       setBusy(false);
@@ -112,10 +120,11 @@ export function TicketView({ lang, id, t }: { lang: string; id: string; t: T }) 
             <span className="px-1 text-[13px] font-semibold text-muted">
               {m.from_staff ? t.team : t.you} · {time(m.created_at, lang)}
             </span>
-            <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[16px] leading-relaxed ${
+            {m.body.trim() && <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[16px] leading-relaxed ${
               m.from_staff ? "rounded-tl-sm bg-surface shadow-[0_2px_10px_rgba(30,42,30,0.06)]" : "rounded-tr-sm bg-forest-soft"}`}>
               {m.body}
-            </p>
+            </p>}
+            <MessagePhotos paths={m.attachments ?? []} t={t} align={m.from_staff ? "start" : "end"} />
           </li>
         ))}
       </ol>
@@ -134,11 +143,12 @@ export function TicketView({ lang, id, t }: { lang: string; id: string; t: T }) 
               placeholder={t.replyPlaceholder}
               className="w-full rounded-control border-2 border-line bg-surface px-4 py-3 text-base leading-relaxed outline-none focus:border-forest" />
           </label>
+          <PhotoPicker t={t} photos={photos} onChange={setPhotos} disabled={busy} />
           {sendError && <p role="alert" className="font-semibold text-thin">{t.errorSend}</p>}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
             <button type="button" disabled={busy} onClick={() => changeStatus("closed")}
               className="min-h-12 rounded-control border-2 border-line px-5 font-bold hover:border-forest disabled:opacity-60">{t.closeTicket}</button>
-            <button type="submit" disabled={busy || !text.trim()}
+            <button type="submit" disabled={busy || (!text.trim() && photos.length === 0)}
               className="min-h-12 rounded-control bg-forest px-6 font-bold text-white hover:bg-forest-dark disabled:opacity-60">
               {busy ? t.sending : t.send}
             </button>

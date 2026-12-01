@@ -18,7 +18,8 @@ export type Ticket = {
   created_at: string;
 };
 
-export type Message = { id: string; from_staff: boolean; body: string; created_at: string };
+export type Message = { id: string; from_staff: boolean; body: string; attachments: string[]; created_at: string };
+const MESSAGE_FIELDS = "id, from_staff, body, attachments, created_at";
 
 /** A saved analysis the user can attach to a ticket. */
 export type AttachableAnalysis = { id: string; created_at: string; bcs_score: number | null; animal: { name: string | null; tag_id: string | null } | null };
@@ -48,7 +49,7 @@ export async function listMine(userId: string): Promise<Ticket[]> {
 export async function getTicket(id: string): Promise<{ ticket: Ticket; messages: Message[] } | null> {
   const [t, m] = await Promise.all([
     db().from("tickets").select(FIELDS).eq("id", id).maybeSingle(),
-    db().from("ticket_messages").select("id, from_staff, body, created_at").eq("ticket_id", id).order("created_at"),
+    db().from("ticket_messages").select(MESSAGE_FIELDS).eq("ticket_id", id).order("created_at"),
   ]);
   if (t.error) throw t.error;
   if (m.error) throw m.error;
@@ -57,22 +58,23 @@ export async function getTicket(id: string): Promise<{ ticket: Ticket; messages:
 }
 
 /** Raise a ticket with its first message; returns the new ticket's id. */
-export async function createTicket(input: { category: Category; subject: string; body: string; analysisId: string | null }): Promise<string> {
+export async function createTicket(input: { category: Category; subject: string; body: string; analysisId: string | null; attachments?: string[] }): Promise<string> {
   const { data, error } = await db().rpc("create_ticket", {
     p_category: input.category,
     p_subject: input.subject.trim(),
     p_body: input.body.trim(),
     p_analysis_id: input.analysisId,
+    p_attachments: input.attachments ?? [],
   });
   if (error) throw error;
   return data as string;
 }
 
-export async function reply(ticketId: string, body: string): Promise<Message> {
+export async function reply(ticketId: string, body: string, attachments: string[] = []): Promise<Message> {
   const { data, error } = await db()
     .from("ticket_messages")
-    .insert({ ticket_id: ticketId, body: body.trim() })
-    .select("id, from_staff, body, created_at")
+    .insert({ ticket_id: ticketId, body: body.trim(), attachments })
+    .select(MESSAGE_FIELDS)
     .single();
   if (error) throw error;
   return data as Message;
@@ -139,7 +141,7 @@ export async function adminList(filter: { status: Status | "all"; category: Cate
 export async function adminGet(id: string): Promise<{ ticket: AdminTicket; messages: Message[]; analysis: LinkedAnalysis | null } | null> {
   const [t, m] = await Promise.all([
     db().from("tickets").select(ADMIN_FIELDS).eq("id", id).maybeSingle(),
-    db().from("ticket_messages").select("id, from_staff, body, created_at").eq("ticket_id", id).order("created_at"),
+    db().from("ticket_messages").select(MESSAGE_FIELDS).eq("ticket_id", id).order("created_at"),
   ]);
   if (t.error) throw t.error;
   if (m.error) throw m.error;
@@ -165,4 +167,46 @@ export async function sendToReview(ticketId: string): Promise<string> {
   const { error } = await db().from("tickets").update({ sent_to_review_at: at }).eq("id", ticketId);
   if (error) throw error;
   return at;
+}
+
+// ---------------------------------------------------------------------------
+// Photos (#99): private bucket "ticket-photos", <ticket owner>/<upload id>/<n>.<ext>
+// ---------------------------------------------------------------------------
+
+export const MAX_PHOTOS = 3;
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const BUCKET = "ticket-photos";
+
+/** Upload photos into the ticket owner's folder; returns their paths for the message. */
+export async function uploadPhotos(ownerId: string, photos: { blob: Blob }[]): Promise<string[]> {
+  if (photos.length === 0) return [];
+  const batch = crypto.randomUUID();
+  const paths: string[] = [];
+  try {
+    for (const [i, p] of photos.entries()) {
+      const path = `${ownerId}/${batch}/${i}.${EXT[p.blob.type] ?? "jpg"}`;
+      const { error } = await db().storage.from(BUCKET).upload(path, p.blob, { contentType: p.blob.type, upsert: false });
+      if (error) throw error;
+      paths.push(path);
+    }
+    return paths;
+  } catch (e) {
+    await removePhotos(paths);
+    throw e;
+  }
+}
+
+/** Best-effort clean-up after a failed send. */
+export async function removePhotos(paths: string[]): Promise<void> {
+  if (paths.length) await db().storage.from(BUCKET).remove(paths).catch(() => undefined);
+}
+
+/** Signed links (1 hour) for showing the photos. */
+export async function photoUrls(paths: string[]): Promise<Record<string, string>> {
+  const { data, error } = await db().storage.from(BUCKET).createSignedUrls(paths, 3600);
+  if (error) throw error;
+  const out: Record<string, string> = {};
+  for (const d of data ?? []) if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
+  return out;
 }
