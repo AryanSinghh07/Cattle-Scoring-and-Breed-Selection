@@ -341,6 +341,14 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 1850, min: 1586, max: 1929, fat: 6.8 },
     source: `${DK}nili-ravi`,
+    // Public domain (Flickr "Public Domain Mark"); white forehead, legs and tail switch ("Panch Kalyani") (#86)
+    photo: {
+      file: "Nili ravi (Flickr 49583242427)",
+      page: "https://www.flickr.com/photos/150241918@N08/49583242427",
+      artist: "Gowandi",
+      license: "Public domain",
+      licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+    },
   },
   surti: {
     purpose: "milk",
@@ -473,6 +481,7 @@ const GUIDE: Record<string, Entry> = {
     },
     milk: { avg: 500, approx: true, fat: 8.22 },
     source: `${DK}toda`,
+    photo: commons("Toda Buffalo Female Ooty Jun26 OM5 0234.jpg", "Timothy A. Gonsalves", BY_SA_4), // Ooty, Nilgiris (#86)
   },
   nagpuri: {
     purpose: "dual",
