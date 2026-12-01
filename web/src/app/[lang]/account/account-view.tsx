@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/i18n";
@@ -60,6 +61,11 @@ export function AccountView({ lang, t }: { lang: string; t: T }) {
         <span className="mt-1 self-start rounded-full bg-forest-soft px-3 py-0.5 text-[13px] font-bold text-forest-dark">
           {t.role}: {t.roles[profile.role]}
         </span>
+        {profile.role === "admin" && (
+          <Link href={`/${lang}/admin/tickets`} className="mt-2 flex min-h-11 items-center self-start font-bold text-forest">
+            {t.adminTickets}
+          </Link>
+        )}
       </section>
 
       <form onSubmit={save} className="flex flex-col gap-4 rounded-card bg-surface p-5">
