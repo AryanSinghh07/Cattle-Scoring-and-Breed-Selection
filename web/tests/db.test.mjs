@@ -347,6 +347,69 @@ const report = (ok, msg) => {
   report(!!(await set(A, "role = 'admin'", [])).error, "users still cannot change their role");
 }
 
+// 7. Delete account with 30-day recovery (#102)
+{
+  const db = await freshDb();
+  const A = "00000000-0000-4000-8000-00000000004a", B = "00000000-0000-4000-8000-00000000004b", R = "00000000-0000-4000-8000-00000000004c";
+  for (const [id, email] of [[A, "a@x"], [B, "b@x"], [R, "r@x"]]) await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+  await db.query("update public.profiles set role = 'reviewer' where id = $1", [R]);
+
+  /** run SQL as a role ("authenticated", "anon" or "service_role"), optionally as a user */
+  async function as(role, uid, sql, params = []) {
+    await db.exec(`set role ${role}; select set_config('request.jwt.claim.sub', '${uid ?? ""}', false);`);
+    try {
+      return { rows: (await db.query(sql, params)).rows };
+    } catch (e) {
+      return { error: e.message, rows: [] };
+    } finally {
+      await db.exec("reset role;");
+    }
+  }
+  // each farmer: a consented analysis, a due reminder and a phone subscription
+  for (const [uid, n] of [[A, "a"], [B, "b"]]) {
+    await db.query("insert into public.analyses (owner_id, points, photo_consent, photos) values ($1, '{}', true, $2)", [uid, JSON.stringify({ side: `${uid}/x/side.jpg` })]);
+    await db.query("insert into public.reminders (owner_id, kind, title, due_at) values ($1, 'custom', 'Due', now())", [uid]);
+    await db.query("insert into public.push_subscriptions (owner_id, endpoint, p256dh, auth) values ($1, $2, 'k', 'a')", [uid, `https://push.example/${n}`]);
+  }
+  const queue = async () => (await as("authenticated", R, "select owner_id from public.review_queue(50)")).rows.map((r) => r.owner_id);
+  const size = async () => Number((await as("authenticated", R, "select public.review_queue_size() as n")).rows[0]?.n);
+  const pushOwners = async () => (await as("service_role", null, "select owner_id from public.push_due_reminders()")).rows.map((r) => r.owner_id);
+  const pending = async (uid) => (await db.query("select deletion_requested_at from public.profiles where id = $1", [uid])).rows[0].deletion_requested_at;
+
+  report((await queue()).length === 2 && (await pushOwners()).length === 2, "before: both farmers are in the queue and get notifications");
+  report(!!(await as("authenticated", A, `update public.profiles set deletion_requested_at = now() where id = '${A}'`)).error, "users cannot set the deletion date directly");
+  report(!!(await as("anon", null, "select public.request_account_deletion()")).error, "visitors cannot request a deletion");
+
+  const req = await as("authenticated", A, "select public.request_account_deletion() as at");
+  report(!req.error && !!(await pending(A)), `a user can ask to delete their account ${req.error ?? ""}`);
+  const subsA = (await db.query("select count(*)::int as n from public.push_subscriptions where owner_id = $1", [A])).rows[0].n;
+  report(subsA === 0, "their phones stop getting notifications");
+  report(JSON.stringify(await queue()) === JSON.stringify([B]) && (await size()) === 1, "their photos leave the review queue");
+  await db.query("insert into public.push_subscriptions (owner_id, endpoint, p256dh, auth) values ($1, 'https://push.example/a2', 'k', 'a')", [A]);
+  report(JSON.stringify(await pushOwners()) === JSON.stringify([B]), "no reminders are sent to a paused account");
+  report(!!(await as("authenticated", A, "select public.save_push_subscription('https://push.example/a3', 'k', 'a')")).error, "a paused account cannot turn notifications back on");
+  const first = await pending(A);
+  await as("authenticated", A, "select public.request_account_deletion()");
+  report(new Date(await pending(A)).getTime() === new Date(first).getTime(), "asking again doesn't restart the 30 days");
+
+  // purge list: only accounts paused for more than 30 days, only for the server
+  await db.query("update public.profiles set deletion_requested_at = now() - interval '31 days' where id = $1", [A]);
+  await as("authenticated", B, "select public.request_account_deletion()");
+  const due = await as("service_role", null, "select id from public.accounts_due_for_purge()");
+  report(JSON.stringify(due.rows.map((r) => r.id)) === JSON.stringify([A]), "only accounts paused for over 30 days are due for deletion");
+  report(!!(await as("authenticated", A, "select * from public.accounts_due_for_purge()")).error, "users cannot list accounts due for deletion");
+
+  // recovery
+  await as("authenticated", B, "select public.cancel_account_deletion()");
+  report(!(await pending(B)) && (await queue()).includes(B), "recovering brings the account back");
+
+  // the purge deletes the user; every row goes with it
+  await db.query("delete from auth.users where id = $1", [A]);
+  const left = (await db.query(`select (select count(*) from public.profiles where id = $1) + (select count(*) from public.analyses where owner_id = $1)
+    + (select count(*) from public.reminders where owner_id = $1) + (select count(*) from public.push_subscriptions where owner_id = $1) as n`, [A])).rows[0].n;
+  report(Number(left) === 0, "deleting the user removes all their rows");
+}
+
 if (failed) {
   console.log(`${failed} database check(s) failed`);
   process.exit(1);

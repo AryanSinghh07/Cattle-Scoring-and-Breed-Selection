@@ -66,6 +66,9 @@ jobs:
       - name: Push notification texts
         run: npm run test:push
 
+      - name: Account purge checks
+        run: npm run test:purge
+
       - name: Reminder schedule checks
         run: npm run test:schedules
 
