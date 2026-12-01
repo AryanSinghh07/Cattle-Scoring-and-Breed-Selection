@@ -17,14 +17,14 @@ Built to support the **Rashtriya Gokul Mission** 🇮🇳
 
 </div>
 
-> [!WARNING]
-> ### 🚧 Under maintenance: version 2 in progress
+> [!NOTE]
+> ### 🎉 Version 3 is live
 >
-> **Version 2** adds a new AI pipeline, an API and a database. They are built and tested, and live in
-> this repository ([`ml/`](ml), [`api/`](api), [`supabase/`](supabase)).
-> The **live website is still version 1** and doesn't use the new AI yet. A completely
-> **new website** will connect everything in the **next version**.
-> See [What's new in v2](#-whats-new-in-v2) and the [Roadmap](#%EF%B8%8F-roadmap).
+> The website is now the **new v3 app** ([`web/`](web)): photo analysis with a live camera guide,
+> body condition and breed, my animals and history, a feed calculator, reminders with phone
+> notifications, a breed guide, health help and support, in **English and Hindi**. It runs on the
+> v2 AI pipeline and API ([`ml/`](ml), [`api/`](api)) and the Supabase database ([`supabase/`](supabase)).
+> The old v1 website is kept as the git tag `v1.0.0`. Deployment: [docs/deploy-web.md](docs/deploy-web.md).
 
 ---
 
