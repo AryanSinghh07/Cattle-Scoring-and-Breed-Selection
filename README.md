@@ -259,7 +259,7 @@ Photos under **CC BY-SA** are shared under the same licence; they are resized to
 |---|---|
 | Gopalan AI logo and app icons | Provided by the project owner for Gopalan AI |
 | ArUco marker (`web/public/marker`) | The standard ArUco pattern DICT_4X4_50, ID 0 (as used by OpenCV) |
-| Example cow on the home page and photo guide (`web/public/images/red-sindhi.jpg`) | **Source not yet recorded**: being resolved in [#89](https://github.com/AryanSinghh07/Cattle-Scoring-and-Breed-Selection/issues/89) |
+| Example cow on the home page and photo guide (`web/public/images/example-cow.jpg`) | [Sindhi 01.JPG](https://commons.wikimedia.org/wiki/File:Sindhi_01.JPG) by Pavanaja, Wikimedia Commons, [![CC BY-SA 3.0](https://img.shields.io/badge/CC_BY--SA_3.0-EF9421?logo=creativecommons&logoColor=white)](https://creativecommons.org/licenses/by-sa/3.0/), resized to 1600 px; the body points drawn on it are the detector's output |
 | Screenshots in this README | Taken from the app; animal photos in them as credited above |
 
 ---
