@@ -34,7 +34,9 @@ class Settings(BaseSettings):
     breed_labels_path: str = "models/labels.json"
     # If the files above don't exist, download them from this public Hugging Face model repo.
     breed_model_repo: str | None = None
-    breed_model_revision: str | None = None  # branch, tag or commit; None = latest
+    breed_model_revision: str | None = None  # branch, tag or commit; None = latest (the image pins a commit, #128)
+    # The commit the running image was built from (set in the image by the build, #128).
+    git_sha: str = "unknown"
     # Classify the whole photo: on the 508 test photos it beat cropping to the
     # detected animal (72.0% vs 70.1% exact, 90.4% vs 86.6% top-3); see issue #28.
     breed_crop_to_animal: bool = False

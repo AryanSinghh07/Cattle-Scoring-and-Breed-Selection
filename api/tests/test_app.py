@@ -20,6 +20,19 @@ def test_health_ok(client):
     assert body["models"]["breed"]["loaded"] is True
 
 
+def test_version_shows_what_is_running(settings):
+    # #128: /version (and /health) say which commit and which model revision are running
+    pinned = settings.model_copy(update={"git_sha": "abc1234", "breed_model_repo": "owner/model", "breed_model_revision": "deadbeef"})
+    reg = ModelRegistry(detector=StubDetector(), errors={"breed": "missing"})
+    with make_client(pinned, reg) as c:
+        v = c.get("/version").json()
+        h = c.get("/health").json()
+    assert v["git_sha"] == "abc1234"
+    assert v["breed_model"] == {"repo": "owner/model", "revision": "deadbeef"}
+    assert "maskrcnn" in v["detector"]
+    assert h["build"] == v
+
+
 def test_health_degraded_without_breed_model(settings):
     reg = ModelRegistry(detector=StubDetector(), errors={"breed": "missing"})
     with make_client(settings, reg) as c:

@@ -88,11 +88,25 @@ def create_app(settings: Settings | None = None, registry: ModelRegistry | None 
     app.include_router(review_router)
     app.include_router(ration_router)
 
+    def build_info() -> dict:
+        """Exactly which code and models are running (#128)."""
+        s = settings
+        return {
+            "version": __version__,
+            "git_sha": s.git_sha,
+            "detector": "maskrcnn_resnet50_fpn_v2 (torchvision, COCO weights)",
+            "breed_model": {"repo": s.breed_model_repo, "revision": s.breed_model_revision},
+        }
+
     @app.get("/health", tags=["system"])
     async def health(request: Request):
         reg: ModelRegistry = request.app.state.registry
         status = "ok" if reg.ready and reg.breed is not None else "degraded" if reg.ready else "unavailable"
-        return {"status": status, "version": __version__, "models": reg.health()}
+        return {"status": status, "version": __version__, "models": reg.health(), "build": build_info()}
+
+    @app.get("/version", tags=["system"])
+    async def version():
+        return build_info()
 
     return app
 
