@@ -10,7 +10,8 @@ requests.
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/health` | Status and which models are loaded |
+| GET | `/health` | Status, which models are loaded, and the build (commit + model revision) |
+| GET | `/version` | Which commit and which breed-model revision are running (#128) |
 | POST | `/analyze` | Photos in → animal, body points, marker, measurements, BCS (beta), breed |
 | POST | `/recompute` | Adjusted body points in → new measurements and BCS (no detection) |
 | GET | `/docs` | Interactive API documentation |
@@ -219,7 +220,8 @@ in `api/.env`). See [`.env.example`](.env.example).
 | `GOPALAN_BREED_MODEL_PATH` | `models/breed_classifier.onnx` | Breed model |
 | `GOPALAN_BREED_LABELS_PATH` | `models/labels.json` | Breed labels and threshold |
 | `GOPALAN_BREED_MODEL_REPO` | (empty) | Hugging Face model repo to download the breed model from when the files above don't exist |
-| `GOPALAN_BREED_MODEL_REVISION` | (latest) | Branch, tag or commit of that repo |
+| `GOPALAN_BREED_MODEL_REVISION` | (latest) | Branch, tag or commit of that repo (the Docker image pins an exact commit) |
+| `GOPALAN_GIT_SHA` | `unknown` | The commit the image was built from (set by the image build) |
 | `GOPALAN_BREED_CROP_TO_ANIMAL` | `false` | Classify the detected animal instead of the whole photo (whole photo tested better) |
 | `GOPALAN_SUPABASE_URL` | (empty) | Supabase project URL; saving is off without it |
 | `GOPALAN_SUPABASE_PUBLISHABLE_KEY` | (empty) | Publishable (anon) key, never the secret key |
@@ -303,15 +305,27 @@ published, public, to `ghcr.io/aryansinghh07/cattle-analysis-api`: tags
 `latest` and the short commit on `main`, and `pr-<number>` for pull requests.
 Modal pulls that image; [`modal_app.py`](modal_app.py) only adds settings.
 
+**Pinned versions (#128):** the image bakes in the breed model at an exact
+Hugging Face commit (`BREED_MODEL_REVISION=bdd6c428dff0572d3e8b4e265af9279d4532751c` in
+the `Dockerfile`; change it there to use a new model), and records the git
+commit it was built from. `/version` shows both, so the live API can always be
+traced back to its code and model.
+
 **One-time setup:** `pip install modal`, then `modal token new` (opens the
 browser to approve).
 
 **Deploy or update** (from the repository root):
 
+Always deploy an exact image (`latest` is refused):
+
 ```bash
-modal deploy api/modal_app.py                       # the "latest" image
+# the newest image built from main (its short commit SHA)
+gh run list --workflow api-image.yml --branch main --status success --limit 1 --json headSha -q '.[0].headSha[0:7]'
+API_IMAGE_TAG=<short sha> modal deploy api/modal_app.py
 API_IMAGE_TAG=pr-55 modal deploy api/modal_app.py   # test a pull request's image
 ```
+
+Then check `…/version`: `git_sha` must be the commit you deployed.
 
 | Setting | Value | Why |
 |---|---|---|
