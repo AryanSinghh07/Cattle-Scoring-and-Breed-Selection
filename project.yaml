@@ -1,0 +1,58 @@
+# Gopalan AI: the platforms this project uses (single source of truth, #127).
+# Read this before any AI/ML task. Platforms set to null are not used.
+# No secrets here: tokens live in .env files (git-ignored), platform logins or GitHub secrets.
+
+project:
+  name: gopalan-ai
+  type: mixed                     # web app + computer-vision models (no LLM/RAG)
+  repo_name: Cattle-Scoring-and-Breed-Selection
+  ai_ml_parts:                    # the ML project rules apply to these only
+    - ml/                         # detection, body points, measurements, BCS, breed model training
+    - api/                        # model serving (FastAPI), Docker image
+
+platforms:
+  github:
+    repo: AryanSinghh07/Cattle-Scoring-and-Breed-Selection
+  kaggle:
+    competition: null
+    notebook: ml/notebooks/train_breed_classifier.ipynb   # run on Kaggle (free T4 GPU)
+    datasets:                                             # both CC0, see ml/DATASETS.md
+      - lukex9442/indian-bovine-breeds
+      - atharvadarpude/indian-buffalo-dataset
+  huggingface:
+    model_repo: thearyansingh/cattle-breed-classifier     # breed_classifier.onnx + labels.json (public)
+    dataset_repo: null
+  wandb: null                     # not used yet; results are in ml/README.md
+  docker:
+    registry: ghcr.io/aryansinghh07
+    image: cattle-analysis-api    # built by .github/workflows/api-image.yml, tagged latest + short SHA
+  hosting:
+    api: modal                    # app "cattle-analysis-api", api/modal_app.py
+    web: netlify                  # builds web/, netlify.toml
+    database: supabase            # Postgres + Auth + Storage + Edge Functions, supabase/
+  kubernetes:
+    enabled: false
+  vector_db: null
+  llm: null
+
+models:
+  detection:
+    name: Mask R-CNN ResNet-50 FPN v2
+    source: torchvision (MaskRCNN_ResNet50_FPN_V2_Weights.DEFAULT, COCO)
+    code: ml/gopalan_ml/detect.py
+  breed_classifier:
+    name: ConvNeXt-Tiny (convnext_tiny.fb_in22k_ft_in1k, timm), 16 breeds
+    code: ml/gopalan_ml/breed_train.py
+    format: ONNX
+    weights: huggingface:thearyansingh/cattle-breed-classifier
+    revision: main                # to be pinned to a commit hash (#128)
+  bcs:
+    name: BCS v2 (rule-based, beta)
+    code: ml/gopalan_ml/bcs.py
+
+lineage:                          # how a result is traced, see the ML project rules
+  - git commit (SHA)
+  - Kaggle notebook run + dataset versions
+  - Hugging Face model revision
+  - Docker image ghcr.io/aryansinghh07/cattle-analysis-api:<short SHA>
+  - Modal deployment (API_IMAGE_TAG; deploying by SHA is #128)
