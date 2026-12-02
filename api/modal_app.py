@@ -1,9 +1,13 @@
 """Run the API on Modal (https://modal.com), reusing the Docker image that
 GitHub Actions publishes to ghcr.io (.github/workflows/api-image.yml).
 
-Deploy from the repository root (needs `pip install modal` and `modal token new` once):
+Deploy from the repository root (needs `pip install modal` and `modal token new` once).
+Always name the exact image: the short commit SHA that GitHub Actions built (#128),
+never "latest", so the live API can be traced to its code and model:
 
-    modal deploy api/modal_app.py                       # image tag "latest"
+    # the newest image built from main:
+    gh run list --workflow api-image.yml --branch main --status success --limit 1 --json headSha -q '.[0].headSha[0:7]'
+    API_IMAGE_TAG=<short sha> modal deploy api/modal_app.py
     API_IMAGE_TAG=pr-55 modal deploy api/modal_app.py   # test a pull request's image
 
 Only public settings are sent: the Supabase URL and *publishable* key (read from
@@ -17,8 +21,18 @@ from pathlib import Path
 
 import modal
 
-IMAGE = os.environ.get("API_IMAGE") or (
-    "ghcr.io/aryansinghh07/cattle-analysis-api:" + os.environ.get("API_IMAGE_TAG", "latest"))
+def _image_ref() -> str:
+    """The exact image to run. "latest" is refused so every deploy is traceable (#128)."""
+    if os.environ.get("API_IMAGE"):
+        return os.environ["API_IMAGE"]
+    tag = os.environ.get("API_IMAGE_TAG", "").strip()
+    if modal.is_local() and (not tag or tag == "latest"):
+        raise SystemExit("Set API_IMAGE_TAG to the image's short commit SHA (or pr-<n>), not 'latest'. "
+                         "See the top of api/modal_app.py for how to find it.")
+    return "ghcr.io/aryansinghh07/cattle-analysis-api:" + (tag or "latest")
+
+
+IMAGE = _image_ref()
 
 
 def _env_value(name: str) -> str | None:

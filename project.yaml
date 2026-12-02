@@ -45,7 +45,7 @@ models:
     code: ml/gopalan_ml/breed_train.py
     format: ONNX
     weights: huggingface:thearyansingh/cattle-breed-classifier
-    revision: main                # to be pinned to a commit hash (#128)
+    revision: bdd6c428dff0572d3e8b4e265af9279d4532751c   # pinned in api/Dockerfile (#128)
   bcs:
     name: BCS v2 (rule-based, beta)
     code: ml/gopalan_ml/bcs.py
@@ -54,5 +54,5 @@ lineage:                          # how a result is traced, see the ML project r
   - git commit (SHA)
   - Kaggle notebook run + dataset versions
   - Hugging Face model revision
-  - Docker image ghcr.io/aryansinghh07/cattle-analysis-api:<short SHA>
-  - Modal deployment (API_IMAGE_TAG; deploying by SHA is #128)
+  - Docker image ghcr.io/aryansinghh07/cattle-analysis-api:<short SHA> (labels: revision, model.version)
+  - Modal deployment with API_IMAGE_TAG=<short SHA> ("latest" is refused); check GET /version

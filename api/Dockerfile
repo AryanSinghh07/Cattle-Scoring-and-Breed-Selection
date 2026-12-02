@@ -36,9 +36,16 @@ RUN python -c "from torchvision.models.detection import MaskRCNN_ResNet50_FPN_V2
 
 # Bake the breed model into the image (public Hugging Face repo), so a new
 # instance starts without downloading it. Set BREED_MODEL_REPO="" to skip.
+# The revision is an exact commit of the model repo (#128): a new upload to Hugging
+# Face never changes the model silently. To use a new model, change it here.
 ARG BREED_MODEL_REPO=thearyansingh/cattle-breed-classifier
-ARG BREED_MODEL_REVISION=main
+ARG BREED_MODEL_REVISION=bdd6c428dff0572d3e8b4e265af9279d4532751c
 RUN if [ -n "$BREED_MODEL_REPO" ]; then python -c "import sys; from huggingface_hub import hf_hub_download as d; [d(sys.argv[1], f, revision=sys.argv[2], local_dir='models') for f in ('breed_classifier.onnx', 'labels.json')]" "$BREED_MODEL_REPO" "$BREED_MODEL_REVISION"; fi
+
+# What is running, for /version and /health (lineage: commit -> model -> image).
+ARG GIT_SHA=unknown
+ENV GOPALAN_GIT_SHA=$GIT_SHA     GOPALAN_BREED_MODEL_REPO=$BREED_MODEL_REPO     GOPALAN_BREED_MODEL_REVISION=$BREED_MODEL_REVISION
+LABEL model.version=$BREED_MODEL_REVISION org.opencontainers.image.revision=$GIT_SHA
 
 ENV PORT=7860
 EXPOSE 7860
