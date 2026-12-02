@@ -54,6 +54,9 @@ jobs:
           file: api/Dockerfile
           push: true
           tags: ${{ steps.tags.outputs.tags }}
+          # recorded in the image: /version and /health show which commit is running (#128)
+          build-args: |
+            GIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}
           # shown on the GitHub package page (#121)
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
